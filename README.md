@@ -43,7 +43,6 @@ More detail in [docs/install.md](docs/install.md).
   - [4. Integrations](#4-integrations)
 - [Screenshots](#screenshots)
 - [Installation](#installation)
-- [Contributing and community](#contributing-and-community)
 
 ---
 
