@@ -175,17 +175,3 @@ GoAdmio is a comprehensive web hosting control panel and PHP Hosting Panel that 
 ```bash
 curl -s -o latest -L https://download.goadmio.com && chmod +x latest && ./latest
 ```
-
-See [docs/install.md](docs/install.md) for supported operating systems and next steps.
-
----
-
-## Contributing and community
-
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), then open an issue or a pull request.
-
-- Questions and ideas: [GitHub Discussions](https://github.com/goadmio/goadmio/discussions)
-- Bugs and feature requests: [Issues](https://github.com/goadmio/goadmio/issues)
-- Forum: https://forum.goadmio.com/
-- Blog: https://goadmio.com/blog/
-- License: [GPL v3](LICENSE.md)
