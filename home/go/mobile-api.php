@@ -1,7 +1,7 @@
 </TD><?php
 include "navigator.php";
 $Buttons="
-<a href=\"phpmyadmin.php\" target='_blank' class='ButtonB {$Dir}ButtonB'>phpMyAdmin</a>
+<a href=\"phpmyadmin.php\" target='_blank' class='ButtonB {$Dir}ButtonB'>{$LNG['phpMyAdmin']}</a>
 ";
 include "title.php";
 
@@ -23,7 +23,7 @@ $MobileApiID=$_REQUEST['MobileApiID'];
 
 If ($Delete==1 and $Step==1)
 {
-	echo Error("Delete \"{$Name}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&ControlID=$ServiceID&MobileApiID=$MobileApiID&Name=$Name&Step=2','$ControlID')\" class=Action>Yes</a> <a href=\"javascript:Load('$CurrentFileName?ControlID=$ControlID','$ControlID')\" class=Action>No</a>");
+	echo Error("Delete \"{$Name}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&ControlID=$ServiceID&MobileApiID=$MobileApiID&Name=$Name&Step=2','$ControlID')\" class=Action>{$LNG['Yes']}</a> <a href=\"javascript:Load('$CurrentFileName?ControlID=$ControlID','$ControlID')\" class=Action>No</a>");
 	
 	exit;
 }
@@ -31,8 +31,7 @@ If ($Delete==1 and $Step==1)
 if ($Delete==1 and $Step==2)
 {
 
-	$Sql = "DELETE from MobileApi where MobileApiID='$MobileApiID'";
-	$Result = SQL($Sql);
+	$Result = SQL("DELETE from MobileApi where MobileApiID=?", [$MobileApiID]);
 	If ($Result)
 	{
 		echo Error("API $Name ($MobileApiID) has been deleted.");
@@ -45,8 +44,7 @@ elseif ($_REQUEST['TableName']!="")
 	if ($Edit==1)
 	{
 	
-		$Sql = "UPDATE MobileApi SET Name='$Name',TableName='$TableName',Columns='$Columns',ApiKey='$ApiKey',Domain='$Domain' where MobileApiID='$MobileApiID'";
-		$Result = SQL($Sql);
+		$Result = SQL("UPDATE MobileApi SET Name=?,TableName=?,Columns=?,ApiKey=?,Domain=? where MobileApiID=?", [$Name,$TableName,$Columns,$ApiKey,$Domain,$MobileApiID]);
 		If ($Result)
 		{
 		echo Error("API $Name ($MobileApiID) updated successfully.");
@@ -57,8 +55,7 @@ elseif ($_REQUEST['TableName']!="")
 	else
 	{
 		$TimeStamp=time();
-		$Sql = "INSERT INTO MobileApi (Name,TableName,Columns,ApiKey,Domain,TimeStamp) VALUES ('$Name','$TableName','$Columns','$ApiKey','$Domain','$TimeStamp')";
-		$Result = SQL($Sql);
+		$Result = SQL("INSERT INTO MobileApi (Name,TableName,Columns,ApiKey,Domain,TimeStamp) VALUES (?,?,?,?,?,?)", [$Name,$TableName,$Columns,$ApiKey,$Domain,$TimeStamp]);
 		If ($Result)
 		{
 		echo Error("API $Name created successfully.");
@@ -73,8 +70,7 @@ elseif ($_REQUEST['TableName']!="")
 	$Domain="";
 	if ($Edit==1)
 	{
-		$Sql = "select * from MobileApi where MobileApiID='$MobileApiID'";
-		$Result = SQL($Sql);
+		$Result = SQL("select * from MobileApi where MobileApiID=?", [$MobileApiID]);
 		foreach ($Result as $Row)
 		{ 
 	
@@ -94,13 +90,12 @@ elseif ($_REQUEST['TableName']!="")
 	<input type=hidden name=Edit value='$Edit'>
 	<input type=hidden name=MobileApiID value='$MobileApiID'>
 
-	<div class='DivInput {$Dir}DivInput'>Domain<br>
+	<div class='DivInput {$Dir}DivInput'>{$LNG['Domain']}<br>
 
 		<select name='Domain' class=Select>
 		";
 		
-		$Sql = "select * from Site where Trash=0 $SearchSql order by Domain";
-		$Result = SQL($Sql);
+		$Result = SQL("select * from Site where Trash=0 $SearchSql order by Domain");
 		foreach ($Result as $Row)
 		{
 			if ($Row['Domain']==$Domain)
@@ -118,13 +113,12 @@ elseif ($_REQUEST['TableName']!="")
 	
 	</div>
 	
-	<div class='DivInput {$Dir}DivInput'>Database Name<br>
+	<div class='DivInput {$Dir}DivInput'>{$LNG['DatabaseName']}<br>
 
 		<select name='Name' class=Select>
 		";
 		
-		$Sql = "select * from Mysql where MysqlID>=1 $SearchSql order by Name";
-		$Result = SQL($Sql);
+		$Result = SQL("select * from Mysql where MysqlID>=1 $SearchSql order by Name");
 		foreach ($Result as $Row)
 		{
 			if ($Row['Name']==$Name)
@@ -142,15 +136,15 @@ elseif ($_REQUEST['TableName']!="")
 	
 	</div>
 
-	<div class='DivInput {$Dir}DivInput'>Table Name<br>
+	<div class='DivInput {$Dir}DivInput'>{$LNG['TableName']}<br>
 	<input type='Text' name='TableName' value='$TableName' maxlength=100 class=InputText>
 	</div>
 
-	<div class='DivInput {$Dir}DivInput'>Columns<br>
+	<div class='DivInput {$Dir}DivInput'>{$LNG['Columns']}<br>
 	<input type='Text' name='Columns' value='$Columns' maxlength=100 class=InputText>
 	</div>
 
-	<div class='DivInput {$Dir}DivInput'>API Key<br>
+	<div class='DivInput {$Dir}DivInput'>{$LNG['APIKey']}<br>
 	<input type='Text' name='ApiKey' value='$ApiKey' maxlength=100 class=InputText>
 	</div>
 	
@@ -193,19 +187,19 @@ elseif ($_REQUEST['TableName']!="")
 		</th>
 		
 		<th align='$DAlign' width='17%'>
-		<a href=\"javascript:Load('$CurrentFileName?SortBy=Name')\">Name</a>
+		<a href=\"javascript:Load('$CurrentFileName?OrderBy=Name')\">{$LNG['Name']}</a>
 		</th>
 		
 		<th align='$DAlign' width='17%'>
-		<a href=\"javascript:Load('$CurrentFileName?SortBy=Domain')\">Domain</a>
+		<a href=\"javascript:Load('$CurrentFileName?OrderBy=Domain')\">{$LNG['Domain']}</a>
 		</th>
 		
 		<th align='$DAlign' width='17%'>
-		<a href=\"javascript:Load('$CurrentFileName?SortBy=TableName')\">TableName</a>
+		<a href=\"javascript:Load('$CurrentFileName?OrderBy=TableName')\">TableName</a>
 		</th>
 		
 		<th align='$DAlign' width='17%'>
-		<a href=\"javascript:Load('$CurrentFileName?SortBy=TimeStamp')\">Created Date</a>
+		<a href=\"javascript:Load('$CurrentFileName?OrderBy=TimeStamp')\">{$LNG['CreatedDate']}</a>
 		</th>
 		
 		<th width='30%'>
@@ -220,14 +214,14 @@ elseif ($_REQUEST['TableName']!="")
 		
 
 		$Table="MobileApi";$Field="MobileApiID>=1";
-		$DefaultSortBy="Name";
+		$DefaultOrderBy="Name";
 		$DefaultDirection="ASC";
 		include "include/sql.php";
 		
 		
 
 		$X=0;
-		$Result = SQL($Sql);
+		$Result = SQL($SQL);
 		foreach ($Result as $Row)
 		{
 		
@@ -269,10 +263,10 @@ elseif ($_REQUEST['TableName']!="")
 
 			<TD align='$OAlign'>
 			
-			<a href=\"javascript:Load('$CurrentFileName?Edit=1&MobileApiID={$Row['MobileApiID']}&Name={$Row['Name']}&Domain={$Row['Domain']}&ControlID=$ControlID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>Edit</a>
+			<a href=\"javascript:Load('$CurrentFileName?Edit=1&MobileApiID={$Row['MobileApiID']}&Name={$Row['Name']}&Domain={$Row['Domain']}&ControlID=$ControlID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>{$LNG['Edit']}</a>
 			
-			<a href=\"javascript:Load('$CurrentFileName?Delete=1&MobileApiID={$Row['MobileApiID']}&Step=1&Name={$Row['Name']}&Domain={$Row['Domain']}&ControlID=$ControlID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>Delete</a>
-			<a href=\"https://go.{$Row['Domain']}/json.php?MobileApiID={$Row['MobileApiID']}&ApiKey={$Row['ApiKey']}&OrderBy=&DESC=0&Start=&Limit=\" target='_blank' class=Action>JSON</a>
+			<a href=\"javascript:Load('$CurrentFileName?Delete=1&MobileApiID={$Row['MobileApiID']}&Step=1&Name={$Row['Name']}&Domain={$Row['Domain']}&ControlID=$ControlID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>{$LNG['Delete']}</a>
+			<a href=\"https://go.{$Row['Domain']}/json.php?MobileApiID={$Row['MobileApiID']}&ApiKey={$Row['ApiKey']}&OrderBy=&DESC=0&Start=&Limit=\" target='_blank' class=Action>{$LNG['JSON']}</a>
 
 			</TD>
 			";

@@ -9,13 +9,13 @@ $Domain=$_REQUEST['Domain'];
 
 if ($Action=="Enable")
 {
-	SQL("UPDATE Site SET PostfwdIgnore='1' where SiteID='$SiteID'");
+	SQL("UPDATE Site SET PostfwdIgnore='1' where SiteID=?", [$SiteID]);
 	SSH ("/usr/bin/sudo screen -d -m bash -c '/go/vmail'",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 }
 
 if ($Action=="Disable")
 {
-	SQL("UPDATE Site SET PostfwdIgnore='0' where SiteID='$SiteID'");
+	SQL("UPDATE Site SET PostfwdIgnore='0' where SiteID=?", [$SiteID]);
 	SSH ("/usr/bin/sudo screen -d -m bash -c '/go/vmail'",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 }
 
@@ -24,7 +24,6 @@ if ($Action=="Restore")
 	SQL("UPDATE Config SET ServerLimit='10000',ExternalLimit='5000',DomainLimit='250',UserLimit='20'");
 	SSH ("/usr/bin/sudo screen -d -m bash -c '/go/vmail'",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 }
-
 
 $Result = SQL("select * from Config where ConfigID=1");
 foreach ($Result as $Row)
@@ -43,30 +42,30 @@ Echo "
 <form name=\"Form\" method=\"POST\" onsubmit=\"return Submit('$CurrentFileName');\" autocomplete=\"off\" action=\"$CurrentFileName\">
 
 <div class='DivInput {$Dir}DivInput'>MyNetworks<br>
-<input type='text' value='$MyNetworks' id='MyNetworks' onchange=\"Config('MyNetworks',encodeURI(document.getElementById('MyNetworks').value))\" class=InputText> Separate IPs with a single space
+<input type='text' value='$MyNetworks' id='MyNetworks' onchange=\"Config('MyNetworks',encodeURI(document.getElementById('MyNetworks').value))\" class=InputText> {$LNG['SeparateIPsWithSpace']}
 </div>
 
-<div class='DivInput {$Dir}DivInput'>Server Rate Limit<br>
+<div class='DivInput {$Dir}DivInput'>{$LNG['ServerRateLimit']}<br>
 <input type='text' value='$ServerLimit' id='ServerLimit' onchange=\"Config('ServerLimit',encodeURI(document.getElementById('ServerLimit').value))\" class=InputText> / Emails Day
 </div>
 
-<div class='DivInput {$Dir}DivInput'>External IPs Rate Limit<br>
+<div class='DivInput {$Dir}DivInput'>{$LNG['ExternalIPsRateLimit']}<br>
 <input type='text' value='$ExternalLimit' id='ExternalLimit' onchange=\"Config('ExternalLimit',encodeURI(document.getElementById('ExternalLimit').value))\" class=InputText> / Emails Day (0 = Unlimited)
 </div>
 
-<div class='DivInput {$Dir}DivInput'>Domain Rate Limit<br>
+<div class='DivInput {$Dir}DivInput'>{$LNG['DomainRateLimit']}<br>
 <input type='text' value='$DomainLimit' id='DomainLimit' onchange=\"Config('DomainLimit',encodeURI(document.getElementById('DomainLimit').value))\" class=InputText> / Emails Day (0 = Unlimited)
 </div>
 
-<div class='DivInput {$Dir}DivInput'>User Rate Limit<br>
+<div class='DivInput {$Dir}DivInput'>{$LNG['UserRateLimit']}<br>
 <input type='text' value='$UserLimit' id='UserLimit' onchange=\"Config('UserLimit',encodeURI(document.getElementById('UserLimit').value))\" class=InputText> / Emails Hour (0 = Unlimited)
 </div>
 
-<div class='DivInput {$Dir}DivInput'>Inter-Message Delay<br>
+<div class='DivInput {$Dir}DivInput'>{$LNG['InterMessageDelay']}<br>
 <input type='text' value='$SMTPDelay' id='SMTPDelay' onchange=\"Config('SMTPDelay',encodeURI(document.getElementById('SMTPDelay').value))\" class=InputText> / Emails Second (0 = No Delay)
 </div>
 
-<div class='DivInput {$Dir}DivInput'>Email Outbound Queue Alerts:<br>
+<div class='DivInput {$Dir}DivInput'>{$LNG['EmailOutboundQueueAlerts']}<br>
 <input type='text' value='$QueueNo' id='QueueNo' onchange=\"Config('QueueNo',encodeURI(document.getElementById('QueueNo').value))\" class=InputText>
 </div>
 
@@ -90,19 +89,19 @@ Echo "
 <tr>
 
 <TH align='$DAlign' width='30%'>
-<a href=\"javascript:Load('$CurrentFileName?&SortBy=Domain')\">{$LNG['Domain']}</a>
+<a href=\"javascript:Load('$CurrentFileName?&OrderBy=Domain')\">{$LNG['Domain']}</a>
 </TH>
 
 <TH align='$DAlign' width='30%'>
-<a href=\"javascript:Load('$CurrentFileName?&SortBy=PostfwdDomainLimit')\">Domain Limit / Emails Day</a>
+<a href=\"javascript:Load('$CurrentFileName?&OrderBy=PostfwdDomainLimit')\">{$LNG['DomainLimitEmailsDay']}</a>
 </TH>
 
 <TH align='$DAlign' width='30%'>
-<a href=\"javascript:Load('$CurrentFileName?&SortBy=PostfwdUserLimit')\">User Limit / Emails Hour</a>
+<a href=\"javascript:Load('$CurrentFileName?&OrderBy=PostfwdUserLimit')\">{$LNG['UserLimitEmailsHour']}</a>
 </TH>
 
 <TH align='center' width='10%'>
-<a href=\"javascript:Load('$CurrentFileName?&SortBy=PostfwdIgnore')\">Custom Rate Limiting</a>
+<a href=\"javascript:Load('$CurrentFileName?&OrderBy=PostfwdIgnore')\">{$LNG['CustomRateLimiting']}</a>
 </TH>
 
 </tr>
@@ -112,12 +111,12 @@ Echo "
 ";
 
 $Table="Site";$Field="Trash=0";
-$DefaultSortBy="Domain";
+$DefaultOrderBy="Domain";
 $DefaultDirection="ASC";
 include "include/sql.php";
 
 $X=0;
-$Result = SQL($Sql);
+$Result = SQL($SQL);
 foreach ($Result as $Row)
 {
 	$SiteID=$Row['SiteID'];

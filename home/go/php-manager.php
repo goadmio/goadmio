@@ -90,9 +90,9 @@ if ($Action=="Delete")
 	
 	$SortDir="ASC";
 
-    if ($SortBy=="")
+    if ($OrderBy=="")
     {
-    $SortBy="Domain";
+    $OrderBy="Domain";
     }
 
     if ($Page=="")
@@ -155,15 +155,13 @@ if ($Action=="Delete")
 		
 				if (stristr($CurrentPHPVersion,$PHPVersion))
 				{
-				echo "
-				Default
-				";
+				echo $LNG['Default'];
 				}
 				else
 				{
 					if ($SystemBusy==1)
 					{
-					echo "Busy...";
+					echo $LNG['Busy'];
 					}
 					else
 					{
@@ -189,7 +187,7 @@ if ($Action=="Delete")
 				{
 					if ($SystemBusy==1)
 					{
-					echo "Busy...";
+					echo $LNG['Busy'];
 					}
 					else
 					{
@@ -201,7 +199,7 @@ if ($Action=="Delete")
 			{
 				if ($SystemBusy==1)
 				{
-				echo "Busy...";
+				echo $LNG['Busy'];
 				}
 				else
 				{

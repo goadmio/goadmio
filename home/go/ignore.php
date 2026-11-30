@@ -6,11 +6,9 @@ include "title.php";
 $SiteID=intval($_REQUEST['SiteID']);
 $Domain=ValidateDomain($_REQUEST['Domain']);
 
-if ($_SESSION['SessionSSHUsername']!="root")
+if ($_SESSION['SessionType']!="Root")
 {	
-	echo "
-	Sorry, You Are Not Allowed to Access This Page
-	";
+	echo $LNG['NotAllowedAccessPage'];
 
 	exit;
 	
@@ -22,13 +20,12 @@ include "access.php";
 
 	if ($Action=="Enable")
 	{
-		SQL("UPDATE Site set APIIgnore='1' where Domain='$Domain'");
-
+		SQL("UPDATE Site set APIIgnore='1' where Domain=?", [$Domain]);
 		echo Error("API Ignored for domain $Domain");
 	}
 	else
 	{
-		SQL("UPDATE Site set APIIgnore='0' where Domain='$Domain'");
+		SQL("UPDATE Site set APIIgnore='0' where Domain=?", [$Domain]);
 		echo Error("API Applied to domain $Domain");
 	}
 	
@@ -48,11 +45,11 @@ include "access.php";
 	<tr>
 	
     <TH align='$DAlign' width='95%'>
-    <a href=\"javascript:Load('$CurrentFileName?&SortBy=Domain&Direction=DESC')\">{$LNG['Domain']}</a>
+    <a href=\"javascript:Load('$CurrentFileName?&OrderBy=Domain&Direction=DESC')\">{$LNG['Domain']}</a>
     </TH>
 
     <TH width='5%'>
-	<a href=\"javascript:Load('$CurrentFileName?&SortBy=APIIgnore')\">Ignore</a>
+	<a href=\"javascript:Load('$CurrentFileName?&OrderBy=APIIgnore')\">Ignore</a>
     </TH>
 	
 	</tr>
@@ -62,12 +59,12 @@ include "access.php";
 	";
 	
 	$Table="Site";$Field="Trash=0";
-	$DefaultSortBy="Domain";
+	$DefaultOrderBy="Domain";
 	$DefaultDirection="ASC";
 	include "include/sql.php";    
 
 	$X=0;
-    $Result = SQL($Sql);
+    $Result = SQL($SQL);
     foreach ($Result as $Row)
     {
 	$SiteID=$Row['SiteID'];

@@ -19,7 +19,7 @@ $Password=str_replace("[EqualSign]","=",$Password);
 
 If ($Delete==1 and $Step==1)
 {
-	echo Error("Delete \"{$Email}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&ControlID=$ServiceID&AffiliateID=$AffiliateID&Email=$Email&Step=2','$ControlID')\" class=Action>Yes</a> <a href=\"javascript:Load('$CurrentFileName?ControlID=$ControlID','$ControlID')\" class=Action>No</a>");
+	echo Error("Delete \"{$Email}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&ControlID=$ServiceID&AffiliateID=$AffiliateID&Email=$Email&Step=2','$ControlID')\" class=Action>{$LNG['Yes']}</a> <a href=\"javascript:Load('$CurrentFileName?ControlID=$ControlID','$ControlID')\" class=Action>No</a>");
 	
 	exit;
 }
@@ -27,8 +27,7 @@ If ($Delete==1 and $Step==1)
 if ($Delete==1 and $Step==2)
 {
 
-	$Sql = "DELETE from Affiliate where AffiliateID='$AffiliateID'";
-	$Result = SQL($Sql);
+	$Result = SQL("DELETE from Affiliate where AffiliateID=?", [$AffiliateID]);
 	If ($Result)
 	{
 		echo Error("User $Email  has been deleted.");
@@ -40,9 +39,7 @@ elseif ($_REQUEST['FullName']!="")
 
 	if ($Edit==1)
 	{
-	
-		$Sql = "UPDATE Affiliate SET Email='$Email',Password='$Password',FullName='$FullName',Mobile='$Mobile',Gender='$Gender',Country='$Country',Website='$Website',Company='$Company' where AffiliateID='$AffiliateID'";
-		$Result = SQL($Sql);
+		$Result = SQL("UPDATE Affiliate SET Email=?,Password=?,FullName=?,Mobile=?,Gender=?,Country=?,Website=?,Company=? where AffiliateID=?", [$Email,$Password,$FullName,$Mobile,$Gender,$Country,$Website,$Company,$AffiliateID]);
 		If ($Result)
 		{
 		echo Error("User $Email updated successfully.");
@@ -53,8 +50,8 @@ elseif ($_REQUEST['FullName']!="")
 	else
 	{
 		$TimeStamp=time();
-		$Sql = "INSERT INTO Affiliate (Email,Password,FullName,Mobile,Gender,Country,IP,Website,Company,TimeStamp) VALUES ('$Email','$Password','$FullName','$Mobile','$Gender','$Country','$IP','$Website','$Company','$TimeStamp')";
-		$Result = SQL($Sql);
+
+		$Result = SQL("INSERT INTO Affiliate (Email,Password,FullName,Mobile,Gender,Country,IP,Website,Company,TimeStamp) VALUES (?,?,?,?,?,?,?,?,?,?)", [$Email,$Password,$FullName,$Mobile,$Gender,$Country,$IP,$Website,$Company,$TimeStamp]);
 		If ($Result)
 		{
 		echo Error("User $Email created successfully.");
@@ -73,8 +70,7 @@ elseif ($_REQUEST['FullName']!="")
 	$Company="";
 	if ($Edit==1)
 	{
-		$Sql = "select * from Affiliate where AffiliateID='$AffiliateID'";
-		$Result = SQL($Sql);
+		$Result = SQL("select * from Affiliate where AffiliateID=?", [$AffiliateID]);
 		foreach ($Result as $Row)
 		{ 
 	
@@ -98,43 +94,43 @@ elseif ($_REQUEST['FullName']!="")
 	<form name=\"Form\" method=\"POST\" onsubmit=\"return Submit('$CurrentFileName');\" autocomplete=\"off\" action=\"$CurrentFileName\">
 	<input type=hidden name=Edit value='$Edit'>
 
-	<div class='DivInput {$Dir}DivInput'>Email<br>
+	<div class='DivInput {$Dir}DivInput'>{$LNG['Email']}<br>
 	<input type='text' name='Email' value='$Email' maxlength=100 class=InputText>
 	</div>
 
 	<div class='DivInput {$Dir}DivInput'>
-	Password<br>
+	{$LNG['Password']}<br>
 	<input type='text' name='Password' value='$Password' maxlength=100 class=InputText>
 	</div>
 	
 	<div class='DivInput {$Dir}DivInput'>
-	Full Name<br>
+	{$LNG['FullName']}<br>
 	<input type='text' name='FullName' value='$FullName' maxlength=100 class=InputText>
 	</div>
 	
 	<div class='DivInput {$Dir}DivInput'>
-	Mob No<br>
+	{$LNG['MobNo']}<br>
 	<input type='text' name='Mobile' value='$Mobile' maxlength=100 class=InputText>
 	</div>
 	
 	<div class='DivInput {$Dir}DivInput'>
-	Gender<br>
-	<input type='radio' name='Gender' value='Male'> Male
-	<input type='radio' name='Gender' value='Female'> Female
+	{$LNG['Gender']}<br>
+	<input type='radio' name='Gender' value='Male'> {$LNG['Male']}
+	<input type='radio' name='Gender' value='Female'> {$LNG['Female']}
 	</div>
 	
 	<div class='DivInput {$Dir}DivInput'>
-	Country<br>
+	{$LNG['Country']}<br>
 	<input type='text' name='Country' value='$Country' maxlength=100 class=InputText>
 	</div>
 	
 	<div class='DivInput {$Dir}DivInput'>
-	Company<br>
+	{$LNG['Company']}<br>
 	<input type='text' name='Company' value='$Company' maxlength=100 class=InputText>
 	</div>
 	
 	<div class='DivInput {$Dir}DivInput'>
-	Website<br>
+	{$LNG['Website']}<br>
 	<input type='text' name='Website' value='$Website' maxlength=100 class=InputText>
 	</div>
 
@@ -179,11 +175,11 @@ elseif ($_REQUEST['FullName']!="")
 		</th>
 		
 		<th align='$DAlign' width='38%'>
-		<a href=\"javascript:Load('$CurrentFileName?&SortBy=Email')\">Email</a>
+		<a href=\"javascript:Load('$CurrentFileName?&OrderBy=Email')\">{$LNG['Email']}</a>
 		</th>
 		
 		<th align='$DAlign' width='30%'>
-		<a href=\"javascript:Load('$CurrentFileName?&SortBy=TimeStamp')\">Created Date</a>
+		<a href=\"javascript:Load('$CurrentFileName?&OrderBy=TimeStamp')\">{$LNG['CreatedDate']}</a>
 		</th>
 
 		<th width='30%'>
@@ -197,9 +193,9 @@ elseif ($_REQUEST['FullName']!="")
 
 		";
 
-		if ($SortBy=="")
+		if ($OrderBy=="")
 		{
-			$SortBy="FullName";
+			$OrderBy="FullName";
 		}
 		
 		if ($Direction=="")
@@ -218,12 +214,12 @@ elseif ($_REQUEST['FullName']!="")
 
 		if ($FilterSql!="")
 		{
-			$Sql = "select * from Affiliate where AffiliateID>=1 and $FilterSql $SearchSql order by $SortBy $Direction LIMIT $FromRecord,$PageNo";
+			$SQL="select * from Affiliate where AffiliateID>=1 and $FilterSql $SearchSql order by $OrderBy $Direction LIMIT $FromRecord,$PageNo";
 			$RowsNo=RowsCount("select * from Affiliate where AffiliateID>=1 and $FilterSql $SearchSql");
 		}
 		elseif ($SearchFor=="")
 		{
-			$Sql = "select * from Affiliate where AffiliateID>=1 $SearchSql order by $SortBy $Direction  LIMIT $FromRecord,$PageNo";
+			$SQL="select * from Affiliate where AffiliateID>=1 $SearchSql order by $OrderBy $Direction  LIMIT $FromRecord,$PageNo";
 			$RowsNo=RowCount("select * from Affiliate where AffiliateID>=1 $SearchSql");
 		}
 		else
@@ -231,11 +227,9 @@ elseif ($_REQUEST['FullName']!="")
 			$TableName="Affiliate";
 			include "include/search.php";
 		}
-
-		
-
+2
 		$X=0;
-		$Result = SQL($Sql);
+		$Result = SQL($SQL);
 		foreach ($Result as $Row)
 		{
 			
@@ -273,8 +267,8 @@ elseif ($_REQUEST['FullName']!="")
 			
 			<TD align='$OAlign'>
 			
-			<a href=\"javascript:Load('$CurrentFileName?Edit=1&AffiliateID={$Row['AffiliateID']}&Email={$Row['Email']}')\" class=Action>Edit</a>&nbsp;
-			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&AffiliateID={$Row['AffiliateID']}&Email={$Row['Email']}')\" class=Action>Delete</a>&nbsp;
+			<a href=\"javascript:Load('$CurrentFileName?Edit=1&AffiliateID={$Row['AffiliateID']}&Email={$Row['Email']}')\" class=Action>{$LNG['Edit']}</a>&nbsp;
+			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&AffiliateID={$Row['AffiliateID']}&Email={$Row['Email']}')\" class=Action>{$LNG['Delete']}</a>&nbsp;
 
 			</TD>
 			";

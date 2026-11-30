@@ -1,5 +1,4 @@
 <?php
-
 include "navigator.php";
 $Buttons="";
 include "title.php";
@@ -13,11 +12,21 @@ $APIID=$_REQUEST['APIID'];
 $IP=$_REQUEST['IP'];
 $Command=$_REQUEST['Command'];
 
+if ($_SESSION['SessionType']!="Root")
+{
+	Echo "
+	Sorry, You Are Not Allowed to Access This Page
+	";
+
+	exit;
+}
+
+
 If ($Delete==1 and $Step==1)
 {
 
 	$EncodeName=urlencode($Name);
-	echo Error("Delete \"{$Name}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&ControlID=$ServiceID&APIID=$APIID&APIKey=$APIKey&Step=2&Name={$EncodeName}','$ControlID')\" class=Action>Yes</a> <a href=\"javascript:Load('$CurrentFileName?ControlID=$ControlID','$ControlID')\" class=Action>No</a>");
+	echo Error("Delete \"{$Name}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&ControlID=$ServiceID&APIID=$APIID&APIKey=$APIKey&Step=2&Name={$EncodeName}','$ControlID')\" class=Action>{$LNG['Yes']}</a> <a href=\"javascript:Load('$CurrentFileName?ControlID=$ControlID','$ControlID')\" class=Action>No</a>");
 	
 	exit;
 }
@@ -25,8 +34,7 @@ If ($Delete==1 and $Step==1)
 if ($Delete==1 and $Step==2)
 {
 
-	$Sql = "DELETE from API where APIID='$APIID'";
-	$Result = SQL($Sql);
+	$Result = SQL("DELETE from API where APIID=?", [$APIID]);
 	If ($Result)
 	{
 		echo Error("API $APIKey \"{$Name}\" has been deleted.");
@@ -35,6 +43,12 @@ if ($Delete==1 and $Step==2)
 }
 elseif ($_REQUEST['IP']!="" or $Reset==1)
 {
+
+	if ($DemoPassword!="")
+	{
+	echo Error($LNG['ThisFunctionalityNotAvailableDemoMode']);
+	exit;
+	}
 
 	if ($Reset==1)
 	{
@@ -48,8 +62,7 @@ elseif ($_REQUEST['IP']!="" or $Reset==1)
 		$APIKey=GeneratePassword(50);
 		}
 		
-		$Sql = "UPDATE API SET APIKey='$APIKey' where APIID='$APIID'";
-		$Result = SQL($Sql);
+		$Result = SQL("UPDATE API SET APIKey=? where APIID=?", [$APIKey,$APIID]);
 		If ($Result)
 		{
 		echo Error("API $APIKey ($APIID) updated successfully.");
@@ -74,8 +87,7 @@ elseif ($_REQUEST['IP']!="" or $Reset==1)
 			
 		}
 		
-		$Sql = "UPDATE API SET Name='$Name',APIKey='$APIKey',Command='$Command',IP='$IP' WHERE APIID='$APIID'";
-		$Result = SQL($Sql);
+		$Result = SQL("UPDATE API SET Name=?,APIKey=?,Command=?,IP=? WHERE APIID=?", [$Name,$APIKey,$Command,$IP,$APIID]);
 		If ($Result)
 		{
 		echo Error("API $APIKey updated successfully.");
@@ -111,8 +123,7 @@ elseif ($_REQUEST['IP']!="" or $Reset==1)
 		$APIKey=GeneratePassword(16);
 		}
 		
-		$Sql = "INSERT INTO API (Name,APIKey,Command,IP,TimeStamp) VALUES ('$Name','$APIKey','$Command','$IP','$TimeStamp')";
-		$Result = SQL($Sql);
+		$Result = SQL("INSERT INTO API (Name,APIKey,Command,IP,TimeStamp) VALUES (?,?,?,?,?)", [$Name,$APIKey,$Command,$IP,$TimeStamp]);
 		If ($Result)
 		{
 		echo Error("API $APIKey created successfully.");
@@ -127,8 +138,7 @@ elseif ($_REQUEST['IP']!="" or $Reset==1)
 	$Command="";
 	if ($Edit==1)
 	{
-		$Sql = "select * from API where APIID='$APIID'";
-		$Result = SQL($Sql);
+		$Result = SQL("select * from API where APIID=?", [$APIID]);
 		foreach ($Result as $Row)
 		{ 
 			$Name=$Row['Name'];
@@ -159,7 +169,7 @@ elseif ($_REQUEST['IP']!="" or $Reset==1)
 	<input type='Text' name='Name' value='$Name' required maxlength=100 class=InputText>
 	</div>
 
-	<div class='DivInput {$Dir}DivInput'>API Key<br>
+	<div class='DivInput {$Dir}DivInput'>{$LNG['APIKey']}<br>
 	<input type='Text' name='APIKey' value='$APIKey' required maxlength=50 class=InputText>
 	</div>
 	
@@ -173,7 +183,7 @@ elseif ($_REQUEST['IP']!="" or $Reset==1)
 	
 	</div>
 	
-	<div class='DivInput {$Dir}DivInput'>Command<br>
+	<div class='DivInput {$Dir}DivInput'>{$LNG['Command']}<br>
 	<input type='Text' name='Command' value='$Command' maxlength=1000 class=InputText>
 	</div>
 	
@@ -213,21 +223,21 @@ elseif ($_REQUEST['IP']!="" or $Reset==1)
 		<tr>
 		
 		<th align='$DAlign' width='20%'>
-		<a href=\"javascript:Load('$CurrentFileName?SortBy=Name')\">{$LNG['FriendlyName']}</a>
+		<a href=\"javascript:Load('$CurrentFileName?OrderBy=Name')\">{$LNG['FriendlyName']}</a>
 		</th>
 
 
 		<th align='$DAlign' width='20%'>
-		<a href=\"javascript:Load('$CurrentFileName?SortBy=APIKey')\">{$LNG['APIKey']}</a>
+		<a href=\"javascript:Load('$CurrentFileName?OrderBy=APIKey')\">{$LNG['APIKey']}</a>
 		</th>
 
 		<th align='$DAlign' width='10%'>
-		<a href=\"javascript:Load('$CurrentFileName?SortBy=IP')\">{$LNG['IP']}</a>
+		<a href=\"javascript:Load('$CurrentFileName?OrderBy=IP')\">{$LNG['IP']}</a>
 		</th>
 
 
 		<th align='$DAlign' width='20%'>
-		<a href=\"javascript:Load('$CurrentFileName?SortBy=TimeStamp')\">{$LNG['CreatedDate']}</a>
+		<a href=\"javascript:Load('$CurrentFileName?OrderBy=TimeStamp')\">{$LNG['CreatedDate']}</a>
 		</th>
 		
 		<th width='30%'>
@@ -242,13 +252,13 @@ elseif ($_REQUEST['IP']!="" or $Reset==1)
 
 
 		$Table="API";$Field="APIID>=1";
-		$DefaultSortBy="APIID";
+		$DefaultOrderBy="APIID";
 		$DefaultDirection="DESC";
 		include "include/sql.php";
 		
 		$X=0;
 
-		$Result=SQL($Sql);
+		$Result=SQL($SQL);
 		foreach ($Result as $Row)
 		{
 		
@@ -301,14 +311,14 @@ elseif ($_REQUEST['IP']!="" or $Reset==1)
 			echo "
 			<div class='DropdownButton'>
 			
-				<button onclick=\"DropdownButton('Button{$ID}', event)\" class='DropButton'>Action</button>	
+				<button onclick=\"DropdownButton('Button{$ID}', event)\" class='DropButton'>{$LNG['Action']}</button>	
 			  
 				<div id='Button{$ID}' class='DropdownButtonContent'>
 
-					<a href=\"javascript:Load('$CurrentFileName?Reset=1&APIID={$APIID}&&ControlID=$ControlID&Page=$Page&ScrollTo=TR{$ID}')\">Reset API Key</a>
-					<a href=\"javascript:Load('$CurrentFileName?Edit=1&APIID=$APIID&ControlID=$ControlID&Page=$Page')\">Edit</a>
-					<a href=\"javascript:Load('$CurrentFileName?Delete=1&APIID=$APIID&Step=1&Name={$EncodeName}&ControlID=$ControlID&Page=$Page')\">Delete</a>
-					<a href=\"http://$IPv4:2020/api/api.php?Name=$EncodeName&APIKey={$APIKey}\" target='_blank'>URL</a>
+					<a href=\"javascript:Load('$CurrentFileName?Reset=1&APIID={$APIID}&&ControlID=$ControlID&Page=$Page&ScrollTo=TR{$ID}')\">{$LNG['ResetAPIKey']}</a>
+					<a href=\"javascript:Load('$CurrentFileName?Edit=1&APIID=$APIID&ControlID=$ControlID&Page=$Page')\">{$LNG['Edit']}</a>
+					<a href=\"javascript:Load('$CurrentFileName?Delete=1&APIID=$APIID&Step=1&Name={$EncodeName}&ControlID=$ControlID&Page=$Page')\">{$LNG['Delete']}</a>
+					<a href=\"http://$IPv4:2020/api/api.php?Name=$EncodeName&APIKey={$APIKey}\" target='_blank'>{$LNG['URL']}</a>
 					
 				</div>
 			  

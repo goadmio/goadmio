@@ -67,7 +67,7 @@ if ($Domain!="" and $Email!="")
 	if (stristr($Error,"correct"))
 	{
 	// Default PHPVersion as Last Website
-	SQL("UPDATE Config set PHPVersion='$PHPVersion'");
+	SQL("UPDATE Config set PHPVersion=?", [$PHPVersion]);
 	
 	echo "
 
@@ -78,9 +78,9 @@ if ($Domain!="" and $Email!="")
 
 	<tr>	
 	
-	<th align='center' width='15%'>Type</th>
-	<th align='center' width='15%'>Host</th>
-	<th align='center' width='70%'>Value</th>
+	<th align='center' width='15%'>{$LNG['SpamFilterType']}</th>
+	<th align='center' width='15%'>{$LNG['Host']}</th>
+	<th align='center' width='70%'>{$LNG['Value']}</th>
 	
 	</tr>
 	
@@ -105,9 +105,9 @@ if ($Domain!="" and $Email!="")
 
 	<tr>	
 	
-	<th align='center' width=15%>Type</th>
-	<th align='center' width=15%>Host</th>
-	<th align='center' width=70%>Value</th>
+	<th align='center' width=15%>{$LNG['SpamFilterType']}</th>
+	<th align='center' width=15%>{$LNG['Host']}</th>
+	<th align='center' width=70%>{$LNG['Value']}</th>
 	
 	</tr>
 	
@@ -115,7 +115,7 @@ if ($Domain!="" and $Email!="")
 	
 	<tr class=Td>
 
-	<td align='center'>A</td>
+	<td align='center'>CNAME</td>
 	<td align='center'>*</td>
 	<td align='center'><input type=text value='{$_SERVER['SERVER_ADDR']}' class=InputZ></td>
 	
@@ -131,9 +131,9 @@ if ($Domain!="" and $Email!="")
 
 	<tr>	
 	
-	<TH width=15% align='center'>Type</TH>
-	<TH width=15% align='center'>Host</TH>
-	<TH width=70% align='center'>Value</TH>
+	<TH width=15% align='center'>{$LNG['SpamFilterType']}</TH>
+	<TH width=15% align='center'>{$LNG['Host']}</TH>
+	<TH width=70% align='center'>{$LNG['Value']}</TH>
 	
 	</tr>
 
@@ -156,9 +156,9 @@ if ($Domain!="" and $Email!="")
 
 	<tr>	
 	
-	<TH width=15% align='center'>Type</TH>
-	<TH width=15% align='center'>Host</TH>
-	<TH width=70% align='center'>Value</TH>
+	<TH width=15% align='center'>{$LNG['SpamFilterType']}</TH>
+	<TH width=15% align='center'>{$LNG['Host']}</TH>
+	<TH width=70% align='center'>{$LNG['Value']}</TH>
 	
 	</tr>
 
@@ -181,9 +181,9 @@ if ($Domain!="" and $Email!="")
 
 	<tr>	
 	
-	<TH width=15% align='center'>Type</TH>
-	<TH width=15% align='center'>Host</TH>
-	<TH width=70% align='center'>Value</TH>
+	<TH width=15% align='center'>{$LNG['SpamFilterType']}</TH>
+	<TH width=15% align='center'>{$LNG['Host']}</TH>
+	<TH width=70% align='center'>{$LNG['Value']}</TH>
 	
 	</tr>
 
@@ -312,8 +312,8 @@ exit;
 		</label>
 		";
 
-		$SelectPackage.="<select id='PackageID' name='PackageID' onchange='PackageInfo()' class=Select><option value='0' selected>Default Package</option>";
-		$Result = SQL("select * from Package where UserID='{$_SESSION['SessionUserID']}' order by Name");
+		$SelectPackage.="<select id='PackageID' name='PackageID' onchange='PackageInfo()' class=Select><option value='0' selected>{$LNG['DefaultPackage']}</option>";
+		$Result = SQL("select * from Package where UserID=? order by Name", [$_SESSION['SessionUserID']]);
 		foreach ($Result as $Row)
 		{
 			if ($Row['PackageID']==$PackageID)

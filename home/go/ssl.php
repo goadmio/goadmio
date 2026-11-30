@@ -130,7 +130,7 @@ else
 	<tr>
 	
     <TH align='$DAlign' width='50%'>
-    <a href=\"javascript:Load('$CurrentFileName?&SortBy=Domain')\">{$LNG['Domain']}</a>
+    <a href=\"javascript:Load('$CurrentFileName?&OrderBy=Domain')\">{$LNG['Domain']}</a>
     </TH>
 
 
@@ -147,13 +147,13 @@ else
 	
 
 	$Table="Site";$Field="Trash=0";
-	$DefaultSortBy="Domain";
+	$DefaultOrderBy="Domain";
 	$DefaultDirection="ASC";
 	include "include/sql.php";
 
 
 	$X=0;
-    $Result = SQL($Sql);
+    $Result = SQL($SQL);
     foreach ($Result as $Row)
     {
 	$SiteID=$Row['SiteID'];
@@ -207,7 +207,7 @@ else
 	if ($SSLInstalled==1)
 	{
 	echo "
-	<a href=\"javascript:Load('$CurrentFileName?Action=Delete&Domain={$Row['Domain']}&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>Remove SSL</a>
+	<a href=\"javascript:Load('$CurrentFileName?Action=Delete&Domain={$Row['Domain']}&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>{$LNG['RemoveSSL']}</a>
 	";
 	}
 	

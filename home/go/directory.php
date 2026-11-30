@@ -22,7 +22,7 @@ $Password=trim($_REQUEST['Password']);
 $DirectoryArray=explode("/",$Directory);
 $Domain=$DirectoryArray[2];
 
-$Result = SQL("select Username from Site where Domain='$Domain'");
+$Result = SQL("select Username from Site where Domain=?", [$Domain]);
 foreach ($Result as $Row)
 {
 $Username=$Row['Username'];
@@ -48,7 +48,7 @@ include "access.php";
 	echo Error("Directory $Directory not Exists.");
 	}
 
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 
 exit;
 }
@@ -93,12 +93,12 @@ $Header=DesignCode($Header,"$Control (Header)");
 echo $Header;
 
 $Table="Directory";$Field="DirectoryID>=1";
-$DefaultSortBy="Directory";
+$DefaultOrderBy="Directory";
 $DefaultDirection="ASC";
 include "include/sql.php";
 
 $X=0;		
-$Result = SQL($Sql);
+$Result = SQL($SQL);
 foreach ($Result as $Row)
 {
 	

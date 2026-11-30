@@ -3,6 +3,12 @@ include "nav.php";
 $Buttons="";
 include "title.php";
 
+if (!file_exists("/var/go/etc/snapshot.conf"))
+{ 
+	echo Error("Recover Account is disabled. Please set up scheduled snapshots first: <a href=\"javascript:Load('snapshot-config.php')\" class=Action>{$LNG['SnapshotConfiguration']}</a>");
+	exit;
+}
+
 $SiteID=intval($_REQUEST['SiteID']);
 $Restore=intval($_REQUEST['Restore']);
 $Remove=intval($_REQUEST['Remove']);
@@ -18,7 +24,7 @@ If ($Action=="Restore" and $Domain!="")
 	$Error=SSH ("sudo screen -d -m bash -c '/go/snapshot $Domain restore latest > /var/log/go/recover/$Domain.log'",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 	echo Error("Recover $Domain in progress. It may take a few minutes.");
 
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 	exit;
 
 }
@@ -28,7 +34,7 @@ If ($Action=="Delete" and $Domain!="")
 	$Error=SSH ("sudo screen -d -m bash -c '/go/snapshot $Domain delete > /var/log/go/recover/$Domain.log'",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 	echo Error("Deleting $Domain snapshot. This may take a few minutes.");
 	
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 	exit;
 	
 }
@@ -69,8 +75,7 @@ Echo "
 	foreach ($ListArray as $Domain)
 	{
 		$Exists=0;
-		$Sql = "select Domain from Site where Domain='$Domain'";
-		$Result = SQL($Sql);
+		$Result = SQL("select Domain from Site where Domain=?", [$Domain]);
 		foreach ($Result as $Row)
 		{
 		$Exists=1;
@@ -115,13 +120,13 @@ Echo "
 			";
 				if ($InProgress==1 or $Domain==$_REQUEST['Domain'])
 				{
-				echo "In Progress...";
+				echo $LNG['InProgress'];
 				}
 				else
 				{
-				echo "<a href=\"#\" onclick=\"this.textContent='Please Wait...';Load('$CurrentFileName?Action=Restore&Step=1&Domain=$Domain&Type=Latest&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>Restore</a>";
+				echo "<a href=\"#\" onclick=\"this.textContent='Please Wait...';Load('$CurrentFileName?Action=Restore&Step=1&Domain=$Domain&Type=Latest&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>{$LNG['Restore']}</a>";
 				
-				echo "<a href=\"#\" onclick=\"this.textContent='Please Wait...';Load('$CurrentFileName?Action=Delete&Domain=$Domain&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>Delete Forever</a>";
+				echo "<a href=\"#\" onclick=\"this.textContent='Please Wait...';Load('$CurrentFileName?Action=Delete&Domain=$Domain&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>{$LNG['DeleteForever']}</a>";
 				}
 			
 			echo "

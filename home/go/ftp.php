@@ -28,7 +28,7 @@ else
 	{
 		$Domain=ValidateDomain($_REQUEST['Domain']);
 		
-		echo Error("Delete \"{$User}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&Domain=$Domain&User=$User&Step=2')\" class=Action>Yes</a> <a href=\"javascript:Load('$CurrentFileName')\" class=Action>No</a>");
+		echo Error("Delete \"{$User}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&Domain=$Domain&User=$User&Step=2')\" class=Action>{$LNG['Yes']}</a> <a href=\"javascript:Load('$CurrentFileName')\" class=Action>No</a>");
 		exit;
 	}
 
@@ -41,7 +41,7 @@ else
 		$Error=SSH ("/usr/bin/sudo /go/ftp $Domain - $User - delete",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 		echo Error("$Error");
 
-		echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+		echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 		exit;
 	}
 
@@ -75,8 +75,7 @@ else
 	$Pass="";
 	if ($Edit==1)
 	{
-		$Sql = "select * from Ftp where User='$User'";
-		$Result=SQL($Sql);
+		$Result=SQL("select * from Ftp where User=?", [$User]);
 		foreach ($Result as $Row)
 		{
 
@@ -88,8 +87,7 @@ else
 
 		}
 		
-		$Sql = "select Domain from Site where Domain='$Domain'";
-		$Result=SQL($Sql);
+		$Result=SQL("select Domain from Site where Domain=?", [$Domain]);
 		foreach ($Result as $Row)
 		{
 		$Domain=$Row['Domain'];
@@ -186,7 +184,7 @@ else
 	</div>
 
 	<div class='DivInput {$Dir}DivInput'>{$LNG['FTPPassword']}<br>
-	<input type='password' name='Pass' id='Password' autocomplete='new-password' required maxlength=100 class=InputText> <span onclick=\"GeneratePassword('Password')\" style='cursor:pointer'>Generate Password</span>
+	<input type='password' name='Pass' id='Password' autocomplete='new-password' required maxlength=100 class=InputText> <span onclick=\"GeneratePassword('Password')\" style='color: var(--blue);cursor:pointer'>{$LNG['GeneratePassword']}</span>
 	</div>
 
 	<div id=DivSubmit class=DivSubmit>
@@ -243,13 +241,13 @@ else
 		";
 
 		$Table="Ftp";$Field="FtpID>=1";
-		$DefaultSortBy="User";
+		$DefaultOrderBy="User";
 		$DefaultDirection="ASC";
 		include "include/sql.php";
 		
 
 		$X=0;
-		$Result = SQL($Sql);
+		$Result = SQL($SQL);
 		foreach ($Result as $Row)
 		{
 		$Domain=$Row['Domain'];
@@ -332,7 +330,7 @@ else
 			}
 			else
 			{
-			echo "<a title='Enable FTP Login for $User' href=\"javascript:Load('$CurrentFileName?Action=EnableFTP&Domain=$Domain&User=$User&SiteID=$SiteID&ControlID=$ControlID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>Enable FTP</a>";
+			echo "<a title='Enable FTP Login for $User' href=\"javascript:Load('$CurrentFileName?Action=EnableFTP&Domain=$Domain&User=$User&SiteID=$SiteID&ControlID=$ControlID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>{$LNG['EnableFTP']}</a>";
 			}
 			
 			if ($FTPUpload==1)
@@ -341,7 +339,7 @@ else
 			}
 			else
 			{
-			echo "<a title='Enable FTP Upload for $User' href=\"javascript:Load('$CurrentFileName?Action=EnableUpload&Domain=$Domain&User=$User&SiteID=$SiteID&ControlID=$ControlID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>Enable Upload</a>";
+			echo "<a title='Enable FTP Upload for $User' href=\"javascript:Load('$CurrentFileName?Action=EnableUpload&Domain=$Domain&User=$User&SiteID=$SiteID&ControlID=$ControlID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>{$LNG['EnableUpload']}</a>";
 			}
 			
 			if ($FTPDownload==1)
@@ -350,7 +348,7 @@ else
 			}
 			else
 			{
-			echo "<a title='Enable FTP Download for $User' href=\"javascript:Load('$CurrentFileName?Action=EnableDownload&Domain=$Domain&User=$User&SiteID=$SiteID&ControlID=$ControlID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>Enable Download</a>";
+			echo "<a title='Enable FTP Download for $User' href=\"javascript:Load('$CurrentFileName?Action=EnableDownload&Domain=$Domain&User=$User&SiteID=$SiteID&ControlID=$ControlID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>{$LNG['EnableDownload']}</a>";
 			}
 			
 			if ($FTPDelete==1)
@@ -359,14 +357,14 @@ else
 			}
 			else
 			{
-			echo "<a title='Enable FTP Delete for $User' href=\"javascript:Load('$CurrentFileName?Action=EnableDelete&Domain=$Domain&User=$User&SiteID=$SiteID&ControlID=$ControlID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>Enable Delete</a>";
+			echo "<a title='Enable FTP Delete for $User' href=\"javascript:Load('$CurrentFileName?Action=EnableDelete&Domain=$Domain&User=$User&SiteID=$SiteID&ControlID=$ControlID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>{$LNG['EnableDelete']}</a>";
 			}
 	
 			echo "
 			
-			<a href=\"javascript:Load('$CurrentFileName?Edit=1&Domain=$Domain&User={$Row['User']}&FtpID={$Row['FtpID']}')\" class=Action>Edit</a>
+			<a href=\"javascript:Load('$CurrentFileName?Edit=1&Domain=$Domain&User={$Row['User']}&FtpID={$Row['FtpID']}')\" class=Action>{$LNG['Edit']}</a>
 
-			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&Domain=$Domain&User=$User')\" class=Action>Delete</a>
+			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&Domain=$Domain&User=$User')\" class=Action>{$LNG['Delete']}</a>
 
 
 			</TD>

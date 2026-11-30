@@ -1,8 +1,6 @@
 <?php
-
-
-
 include "navigator.php";
+include "no.php";
 $Buttons="";
 include "title.php";
 
@@ -31,11 +29,9 @@ include "access.php";
 
 		}
 
-		$Password=wp_hash_password($Password);
-		$Password=str_replace('$','[DollarSign]',$Password);
-
+		// $Password=wp_hash_password($Password);
 		
-	$Error=SSH ("/usr/bin/sudo /go/wordpress-password $Domain $Password",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
+	$Error=SSH ("/usr/bin/sudo /go/wordpress-password $Domain '$Password'",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 	echo Error($Error);
 	}
 	else
@@ -52,67 +48,59 @@ include "access.php";
 	$Account['Username'][]=$Row['Username'];
 	}
 	
-	if (is_array($Account['Domain']))
+	array_multisort($Account['Domain'], SORT_ASC, SORT_STRING,$Account['Username'], SORT_NUMERIC, SORT_DESC);
+
+	Echo "
+	<form name=\"Form\" method=\"POST\" onsubmit=\"return Submit('$CurrentFileName');\" autocomplete=\"off\" action=\"$CurrentFileName\">
+
+	<div class='DivInput {$Dir}DivInput'>
+	{$LNG['Website']}
+	<br>
+	
+
+	<select name='Domain' id='Domain' class=Select>
+	";
+	
+	for ($E=0;$E<count($Account['Domain']);$E++)
 	{
-		array_multisort($Account['Domain'], SORT_ASC, SORT_STRING,$Account['Username'], SORT_NUMERIC, SORT_DESC);
-
-		Echo "
-		<form name=\"Form\" method=\"POST\" onsubmit=\"return Submit('$CurrentFileName');\" autocomplete=\"off\" action=\"$CurrentFileName\">
-
-		<div class='DivInput {$Dir}DivInput'>
-		Website
-		<br>
-		
-
-		<select name='Domain' id='Domain' class=Select>
-		";
-		
-		for ($E=0;$E<count($Account['Domain']);$E++)
+		if ($Account['Domain'][$E]==$_REQUEST['Domain'])
 		{
-			if ($Account['Domain'][$E]==$_REQUEST['Domain'])
-			{
-			echo "<option value='{$Account['Domain'][$E]}' selected>{$Account['Domain'][$E]}</option>";
-			}
-			else
-			{
-			echo "<option value='{$Account['Domain'][$E]}'>{$Account['Domain'][$E]}</option>";
-			}
+		echo "<option value='{$Account['Domain'][$E]}' selected>{$Account['Domain'][$E]}</option>";
 		}
-
-		echo "
-		</select>
-			
-
-		</div>
-
-
-		<div class='DivInput {$Dir}DivInput'>
-		{$LNG['NewPassword']}
-		<br>
-		<input type='password' name='Password' id='Password' pattern='^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$' title='Must contain at least one number, one uppercase letter, one lowercase letter, and be at least 8 characters long' autocomplete='new-password' required maxlength=100 class=InputText>  <span onclick=\"GeneratePassword('Password')\" style='cursor:pointer'>Generate Password</span>
-		</div>
-
-		
-		<div class='DivInput {$Dir}DivInput'>
-		{$LNG['VerifyNewPassword']}
-		<br>
-		<input type='password' name='VerifyPassword' id='VerifyPassword' class=InputText maxlength=100>
-		</div>
-
-		<div id=DivSubmit class=DivSubmit>
-		<input type=submit value='{$LNG['ChangePassword']}' Class=InputButton>
-		</div>
-
-		
-		</form>
-
-		";
+		else
+		{
+		echo "<option value='{$Account['Domain'][$E]}'>{$Account['Domain'][$E]}</option>";
+		}
 	}
-	else
-	{
-		echo Error("There are no websites. <a href=\"javascript:Load('site.php')\" class=Action>{$LNG['CreateNewAccount']}</a>");
-		exit;
-	}
+
+	echo "
+	</select>
+		
+
+	</div>
+
+
+	<div class='DivInput {$Dir}DivInput'>
+	{$LNG['NewPassword']}
+	<br>
+	<input type='password' name='Password' id='Password' pattern='^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$' title='{$LNG['PasswordRequirements']}' autocomplete='new-password' required maxlength=100 class=InputText>  <span onclick=\"GeneratePassword('Password')\" style='color: var(--blue);cursor:pointer'>{$LNG['GeneratePassword']}</span>
+	</div>
+
+	
+	<div class='DivInput {$Dir}DivInput'>
+	{$LNG['VerifyNewPassword']}
+	<br>
+	<input type='password' name='VerifyPassword' id='VerifyPassword' class=InputText maxlength=100>
+	</div>
+
+	<div id=DivSubmit class=DivSubmit>
+	<input type=submit value='{$LNG['ChangePassword']}' Class=InputButton>
+	</div>
+
+	
+	</form>
+
+	";
 
 
 ?>

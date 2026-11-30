@@ -3,14 +3,10 @@ include "nav.php";
 $Buttons="";
 include "title.php";
 
-if (!in_array($_SESSION['SessionSSHUsername'], ['root', 'admin', 'go', $SSHUsername], true))
+if ($_SESSION['SessionType']!="Root")
 {
-
-	Echo "
-	Sorry, You Are Not Allowed to Access This Page
-	";
-
-exit;
+	echo $LNG['NotAllowedAccessPage'];
+	exit;
 }
 
 $Password=ValidatePassword($_REQUEST['Password']);
@@ -33,10 +29,11 @@ if ($Password!="")
 	{
 		$_SESSION['SessionPassword']=$Password;
 		$_SESSION['SessionSSHPassword']=$Password;
-		SQL("UPDATE User SET Username='root',Password='".md5($Password)."' where UserID=1");
+		SQL("UPDATE User SET Username='root',Password=? where UserID=1", [md5($Password)]);
+
 	}
 
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 	
 
 	

@@ -1,5 +1,4 @@
 <?php
-
 include "navigator.php";
 include "no.php";
 $Buttons="";
@@ -13,7 +12,7 @@ $SQLiteID=$_REQUEST['SQLiteID'];
 if ($phpLiteAdmin==1)
 {
 	
-	$Result = SQL("select * from SQLite where SQLiteID='$SQLiteID'");
+	$Result = SQL("SELECT * FROM SQLite WHERE SQLiteID = ?", [$SQLiteID]);
 	foreach ($Result as $Row)
 	{
 		$_SESSION['SessionSQLiteDirectory']="/home/{$Row['Domain']}/sqlite";
@@ -27,7 +26,7 @@ if ($phpLiteAdmin==1)
 If ($Delete==1 and $Step==1)
 {
 	
-	echo Error("Delete Access \"$Name\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&&ServiceControl=$ServiceControl&Step=2&Domain=$Domain&Name=$Name')\" class=Action>Yes</a> <a href=\"javascript:Load('$CurrentFileName?ControlID=$ControlID')\" class=Action>No</a>");
+	echo Error("Delete Access \"$Name\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&&ServiceControl=$ServiceControl&Step=2&Domain=$Domain&Name=$Name')\" class=Action>{$LNG['Yes']}</a> <a href=\"javascript:Load('$CurrentFileName?ControlID=$ControlID')\" class=Action>No</a>");
 	exit;
 	
 }
@@ -39,7 +38,7 @@ if ($Delete==1 and $Step==2)
 	$Error=SSH ("/usr/bin/sudo /go/sqlite $Domain $Name delete",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 	echo Error("$Error");
 	
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");	
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");	
 	
 	exit;
 	
@@ -160,11 +159,11 @@ if($Edit!=1)
 	";
 
 	$Table="SQLite";$Field="SQLiteID>=1";
-	$DefaultSortBy="Username";
+	$DefaultOrderBy="Username";
 	$DefaultDirection="ASC";
 	include "include/sql.php";
 
-	$Result = SQL($Sql);
+	$Result = SQL($SQL);
 	foreach ($Result as $Row)
 	{
 
@@ -204,7 +203,7 @@ if($Edit!=1)
 
 		<TD align='$OAlign'>
 
-		<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&Name={$Row['Name']}&Domain={$Row['Domain']}')\" class=Action>Delete</a>
+		<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&Name={$Row['Name']}&Domain={$Row['Domain']}')\" class=Action>{$LNG['Delete']}</a>
 
 		<a href=\"$CurrentFileName?SQLiteID={$Row['SQLiteID']}&phpLiteAdmin=1&ServiceControl=$ServiceControl\" target='_blank' class=Action>phpLiteAdmin</a>
 

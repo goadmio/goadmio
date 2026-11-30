@@ -5,7 +5,7 @@ include "navigator.php";
 $MainMenu.="
 <div class='DropdownButton'>
 
-	<button onclick=\"DropdownButton('MainMenu', event)\" class='DropButton'>Spam Filters</button>
+	<button onclick=\"DropdownButton('MainMenu', event)\" class='DropButton'>{$LNG['SpamFilters']}</button>
   
 	<div id='MainMenu' class='DropdownButtonContent'>
 		<a href=\"javascript:Load('junk.php')\">{$LNG['IPSpamFilter']}</a>				
@@ -27,7 +27,7 @@ if ($Action=="Delete")
 {
 	include "access.php";
 	
-	SQL("DELETE FROM Filter WHERE FilterID='$FilterID'");
+	SQL("DELETE FROM Filter WHERE FilterID=?", [$FilterID]);
 	
 	SSH ("/usr/bin/sudo screen -d -m bash -c '/go/vmail'",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 }
@@ -38,11 +38,11 @@ elseif ($_REQUEST['Keyword']!="")
 	if ($Edit==1)
 	{
 
-		$Result = SQL("select * from Filter where Type='$Type' and Keyword='$Keyword' AND FilterID!='$FilterID'");
+		$Result = SQL("select * from Filter where Type=? and Keyword=? AND FilterID!=?", [$Type, $Keyword, $FilterID]);
 		foreach ($Result as $Row)
 		{
 			echo Error("Keyword \"$Keyword\" already exists.");
-			echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+			echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 			exit;
 		}
 	
@@ -52,11 +52,11 @@ elseif ($_REQUEST['Keyword']!="")
 	else
 	{
 
-		$Result = SQL("select * from Filter where Type='$Type' and Keyword='$Keyword'");
+		$Result = SQL("select * from Filter where Type=? and Keyword=?", [$Type, $Keyword]);
 		foreach ($Result as $Row)
 		{
 			echo Error("Keyword \"$Keyword\" already exists.");
-			echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+			echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 			exit;
 		}
 
@@ -76,7 +76,7 @@ elseif ($_REQUEST['Keyword']!="")
 
 	if ($Edit==1)
 	{
-		$Result = SQL("select * from Filter where FilterID='$FilterID'");
+		$Result = SQL("select * from Filter where FilterID=?", [$FilterID]);
 		foreach ($Result as $Row)
 		{
 			$Type=$Row['Type'];
@@ -104,16 +104,16 @@ elseif ($_REQUEST['Keyword']!="")
 	<input type=hidden name=Edit value='$Edit'>
 	<input type=hidden name=FilterID value='$FilterID'>
 	
-	<div class='DivInput {$Dir}DivInput'>Type:<br>
+	<div class='DivInput {$Dir}DivInput'>{$LNG['SpamFilterType']}<br>
 
 	<select name='Type' id='Type' class=Select>
-	<option value='Header' $HeaderSelected>Header</option>
-	<option value='Body' $BodySelected>Body</option>
+	<option value='Header' $HeaderSelected>{$LNG['Header']}</option>
+	<option value='Body' $BodySelected>{$LNG['Body']}</option>
 	</select>
 		
 	</div>
 
-	<div class='DivInput {$Dir}DivInput'>Keyword:<br>
+	<div class='DivInput {$Dir}DivInput'>{$LNG['Keyword']}<br>
 	<input type='text' name='Keyword' value='$Keyword' required maxlength=255 class=InputText>
 	</div>
 
@@ -148,11 +148,11 @@ elseif ($_REQUEST['Keyword']!="")
 	<tr>
 	
 	<th align='$DAlign' width='20%'>
-	Type
+	{$LNG['SpamFilterType']}
 	</th>
 	
 	<th align='$DAlign' width='70%'>
-	Keyword
+	{$LNG['Keyword']}
 	</th>
 
 
@@ -167,12 +167,12 @@ elseif ($_REQUEST['Keyword']!="")
 	";
 
 	$Table="Filter";$Field="FilterID>=1";
-	$DefaultSortBy="Keyword";
+	$DefaultOrderBy="Keyword";
 	$DefaultDirection="DESC";
 	include "include/sql.php";
 
 	$X=0;
-	$Result = SQL($Sql);
+	$Result = SQL($SQL);
 	foreach ($Result as $Row)
 	{
 	
@@ -193,8 +193,8 @@ elseif ($_REQUEST['Keyword']!="")
 
 		<TD align='$OAlign'>
 		
-			<a href=\"javascript:Load('$CurrentFileName?Edit=1&FilterID={$Row['FilterID']}&Type={$Row['Type']}&Keyword={$Row['Keyword']}')\" class=Action>Edit</a>
-			<a href=\"javascript:Load('$CurrentFileName?Action=Delete&FilterID={$Row['FilterID']}&Type={$Row['Type']}&Keyword={$Row['Keyword']}')\" class=Action>Delete</a>
+			<a href=\"javascript:Load('$CurrentFileName?Edit=1&FilterID={$Row['FilterID']}&Type={$Row['Type']}&Keyword={$Row['Keyword']}')\" class=Action>{$LNG['Edit']}</a>
+			<a href=\"javascript:Load('$CurrentFileName?Action=Delete&FilterID={$Row['FilterID']}&Type={$Row['Type']}&Keyword={$Row['Keyword']}')\" class=Action>{$LNG['Delete']}</a>
 
 		</TD>
 		"; 

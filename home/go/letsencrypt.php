@@ -22,7 +22,7 @@ if ($_REQUEST['Action']=="SSLAll")
 	
 	echo Error("Working on it...");
 
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 
 	exit;
 	}
@@ -53,7 +53,7 @@ if ($_REQUEST['Domain']!="")
 	echo Error("SSL installation for $Domain is running in the background. You can safely close this page.");
 	echo Progress("Installing SSL for $Domain",$ProgressFile);
 	
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 	exit;
 }
 

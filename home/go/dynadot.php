@@ -15,13 +15,13 @@ include "title.php";
 		echo "
 		<form name=\"Form\" method=\"POST\" onsubmit=\"return Submit('$CurrentFileName');\" autocomplete=\"off\" action=\"$CurrentFileName\">
 
-		<div class='DivInput {$Dir}DivInput'>Whitelist IP<br>
+		<div class='DivInput {$Dir}DivInput'>{$LNG['WhitelistIP']}<br>
 		
 		<input type='text' value='$DynadotIP' id='DynadotIP' onchange=\"Config('DynadotIP',encodeURI(document.getElementById('DynadotIP').value))\" class=InputText>
 		
 		</div>
 	
-		<div class='DivInput {$Dir}DivInput'>API Key<br>
+		<div class='DivInput {$Dir}DivInput'>{$LNG['APIKey']}<br>
 		<input type='text' value='$DynadotAPIKey' id='DynadotAPIKey' onchange=\"Config('DynadotAPIKey',encodeURI(document.getElementById('DynadotAPIKey').value))\" class=InputText>
 		</div>
 

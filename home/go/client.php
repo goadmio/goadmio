@@ -11,9 +11,7 @@ if (!in_array($_SESSION['SessionSSHUsername'], ['root', 'admin', 'go', $SSHUsern
 
 	if ($_SESSION['SessionResellerUsername']=="")
 	{
-	echo "
-	Sorry, You Are Not Allowed to Access This Page
-	";
+	echo $LNG['NotAllowedAccessPage'];
 
 	exit;
 	}
@@ -33,12 +31,12 @@ if ($_REQUEST['Refresh']==1)
 	echo $Header;
 	
 	$Table="Site";$Field="Trash=0";
-	$DefaultSortBy="Domain";
+	$DefaultOrderBy="Domain";
 	$DefaultDirection="ASC";
 	include "include/sql.php";
     
 	$X=0;
-    $Result = SQL($Sql);
+    $Result = SQL($SQL);
     foreach ($Result as $Row)
     {
 	$SiteID=$Row['SiteID'];

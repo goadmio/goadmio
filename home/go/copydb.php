@@ -1,4 +1,4 @@
-</TD><?php
+<?php
 include "navigator.php";
 include "no.php";
 $Buttons="";
@@ -28,7 +28,7 @@ if ($_REQUEST['Domain']!="")
 
 	echo Progress($ProgressTitle,$ProgressFile);
 
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 
 exit;
 }
@@ -44,8 +44,7 @@ exit;
 		<select name='Source' class=Select>
 		";
 		
-		$Sql = "select * from Mysql where MysqlID>=1 order by Name";
-		$Result = SQL($Sql);
+		$Result = SQL("select * from Mysql where MysqlID>=1 order by Name");
 		foreach ($Result as $Row)
 		{
 			echo "<option value='{$Row['Name']}'>{$Row['Name']} ({$Row['Domain']})</option>";
@@ -63,8 +62,7 @@ exit;
 		<select name='Domain' class=Select>
 		";
 		
-		$Sql = "select * from Site where Trash=0 $SearchSql order by Domain";
-		$Result = SQL($Sql);
+		$Result = SQL("select * from Site where Trash=0 $SearchSql order by Domain");
 		foreach ($Result as $Row)
 		{
 			if ($Row['Domain']==$Domain)
@@ -91,7 +89,7 @@ exit;
 	</div>
 
 	<div class='DivInput {$Dir}DivInput'>{$LNG['Password']}<br>
-	<input type='password' name='Pass' id='Password' autocomplete='off' pattern='^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$' title='Must contain at least one number, one uppercase letter, one lowercase letter, and be at least 8 characters long' autocomplete='new-password' required maxlength=100 class=InputText>
+	<input type='password' name='Pass' id='Password' autocomplete='off' pattern='^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$' title='{$LNG['PasswordRequirements']}' autocomplete='new-password' required maxlength=100 class=InputText>
 	</div>
 	
 	<div id=DivSubmit class=DivSubmit>

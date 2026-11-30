@@ -48,15 +48,15 @@ include "access.php";
 
 	
     <TH align='$DAlign' width='40%'>
-    File
+    {$LNG['File']}
     </TH>
 
     <TH align='$DAlign' width='25%'>
-    Date Modified
+    {$LNG['DateModified']}
     </TH>
 
     <TH align='$DAlign' width='20%'>
-    Size
+    {$LNG['Size']}
     </TH>
 
     <TH width='15%'>
@@ -71,9 +71,9 @@ include "access.php";
 	
 	$SortDir="ASC";
 
-    if ($SortBy=="")
+    if ($OrderBy=="")
     {
-    $SortBy="Domain";
+    $OrderBy="Domain";
     }
 
     if ($Page=="")

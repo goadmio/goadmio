@@ -1,18 +1,13 @@
 <?php
 
-	if (!function_exists('SQL')) 
-	{
-	echo "SQL() function does NOT exist";
-	exit;
-	}
-
-	if (in_array($_SESSION['SessionSSHUsername'], ['root', 'admin', 'go', $SSHUsername], true))
+	if ($_SESSION['SessionType']=="Root")
 	{
 		$PHPVersion=phpversion();
 	}
-	else
+	
+	if (stristr($_SESSION['SessionDomain'],"."))
 	{
-		$Result=SQL("select * from Site where Domain='{$_SESSION['SessionDomain']}'");
+		$Result=SQL("select * from Site where Domain=?", [$_SESSION['SessionDomain']]);
 		foreach ($Result as $Row)
 		{	
 			$ExpiresOn = date("D j M Y", strtotime($Row['ExpiresOn']));
@@ -94,9 +89,8 @@
 	$Databases=RowCount("select * from Mysql where Domain='{$_SESSION['SessionDomain']}'");
 	$Databases=intval($Databases);
 
-	$Sql = "select sum(Size) as MySQLSize from Mysql where Domain='{$_SESSION['SessionDomain']}'";
-    $Result = SQL($Sql);
-    foreach ($Result as $Row)
+    $Result = SQL("select sum(Size) as MySQLSize from Mysql where Domain=?", [$_SESSION['SessionDomain']]);
+	foreach ($Result as $Row)
     {	
 		$MySQLSize=FormatSize($Row['MySQLSize']);
 	}
@@ -143,11 +137,11 @@ echo "
 	<div class='DivView'>
 
 		<div class='ViewTitle'>
-		General Information
+		{$LNG['GeneralInformation']}
 		</div>
 		
 		<div class='ViewA'>
-		Current User
+		{$LNG['CurrentUser']}
 		<span class='ViewB'>{$_SESSION['SessionUsername']}</span>
 		</div>
 		
@@ -158,18 +152,18 @@ echo "
 
 			echo "
 			<div class='ViewA'>
-			Primary Domain
+			{$LNG['PrimaryDomain']}
 			<span class='ViewB'>{$_SESSION['SessionDomain']}</span>
 			</div>
 
 			<div class='ViewA'>
-			Home Directory
+			{$LNG['HomeDirectory']}
 			<span class='ViewB'>/home/{$_SESSION['SessionDomain']}</span>
 			</div>
 			
 
 			<div class='ViewA'>
-			Hosting Expires On
+			{$LNG['HostingExpiresOn']}
 			<span class='ViewB'>$ExpiresOn</span>
 			</div>
 
@@ -179,7 +173,7 @@ echo "
 			{
 			echo "
 			<div class='ViewA'>
-			Domain Expires On
+			{$LNG['DomainExpiresOn']}
 			<span class='ViewB'>$DomainExpiresOn</span>
 			</div>
 			";
@@ -188,7 +182,7 @@ echo "
 			
 			echo "
 			<div class='ViewA'>
-			Shared IP Address
+			{$LNG['shared_ip_address']}
 			<span class='ViewB'>$IPv4</span>
 			</div>
 			";
@@ -197,7 +191,7 @@ echo "
 			{
 			echo "
 			<div class='ViewA'>
-			Storage Type
+			{$LNG['StorageType']}
 			<span class='ViewB'>$StorageType</span>
 			</div>
 			";
@@ -205,12 +199,12 @@ echo "
 
 			echo "
 			<div class='ViewA'>
-			Disk Usage
+			{$LNG['DiskUsage']}
 			<span class='ViewB'>$SpaceUsed / $DiskSpace</span>
 			</div>
 
 			<div class='ViewA'>
-			Bandwidth
+			{$LNG['Bandwidth']}
 			<span class='ViewB'>$BandwidthUsed / $Bandwidth</span>
 			</div>
 			";
@@ -219,7 +213,7 @@ echo "
 			{
 			echo "
 			<div class='ViewA'>
-			Inode
+			{$LNG['Inode']}
 			<span class='ViewB'>$InodeUsed / $Inode Files</span>
 			</div>
 			";
@@ -228,43 +222,43 @@ echo "
 
 			echo "
 			<div class='ViewA'>
-			Email Disk Usage
+			{$LNG['EmailDiskUsage']}
 			<span class='ViewB'>$MailSpaceUsed</span>
 			</div>	
 
 
 			<div class='ViewA'>
-			Database Disk Usage
+			{$LNG['DatabaseDiskUsage']}
 			<span class='ViewB'>$MySQLSize</span>
 			</div>	
 
 			<div class='ViewA'>
-			Addon Domains
+			{$LNG['AddonDomains']}
 			<span class='ViewB'>$Addons / $AddonNo</span>
 			</div>
 			
 			<div class='ViewA'>
-			Subdomains
+			{$LNG['Subdomains']}
 			<span class='ViewB'>$SubDomaons / $SubDomainNo</span>
 			</div>
 
 			<div class='ViewA'>
-			Alias Domains
+			{$LNG['AliasDomains']}
 			<span class='ViewB'>$Aliases / $AliasNo</span>
 			</div>
 			
 			<div class='ViewA'>
-			FTP Accounts
+			{$LNG['FTPAccounts']}
 			<span class='ViewB'>$FTPs / $FTPNo</span>
 			</div>
 
 			<div class='ViewA'>
-			Email Accounts
+			{$LNG['EmailAccounts']}
 			<span class='ViewB'>$Emails / $EmailNo</span>
 			</div>
 			
 			<div class='ViewA'>
-			MariaDB Databases
+			{$LNG['MariaDBDatabases']}
 			<span class='ViewB'>$Databases / $DatabaseNo</span>
 			</div>
 			";
@@ -273,11 +267,11 @@ echo "
 		echo "
 		
 			<div class='ViewA'>
-			PHP Version
+			{$LNG['PHPVersion']}
 			<span class='ViewB'>$PHPVersion</span>
 			</div>	
 		
-		<div class='ViewTitle'>Server Information</div>
+		<div class='ViewTitle'>{$LNG['ServerInformation']}</div>
 
 		";
 		
@@ -285,7 +279,7 @@ echo "
 		{
 		echo "
 		<div class='ViewA'>
-		Virtualization
+		{$LNG['Virtualization']}
 		<span class='ViewB'>$Virtualization</span>
 		</div>
 		";
@@ -296,7 +290,7 @@ echo "
 		{
 		echo "
 		<div class='ViewA' title='$HostnameTitle'>
-		Hostname
+		{$LNG['Hostname']}
 		<span class='ViewB'>$Hostname</span>
 		</div>	
 		";
@@ -304,7 +298,7 @@ echo "
 		
 		echo "
 		<div class='ViewA'>
-		Web Server
+		{$LNG['WebServer']}
 		<span class='ViewB'>$WS</span>
 		</div>	
 
@@ -314,7 +308,7 @@ echo "
 		{
 		echo "
 		<div class='ViewA'>
-		Apache Version
+		{$LNG['ApacheVersion']}
 		<span class='ViewB'>$WSVersion</span>
 		</div>
 		";
@@ -326,7 +320,7 @@ echo "
 			{
 			echo "
 			<div class='ViewA'>
-			NGINX Version
+			{$LNG['NGINXVersion']}
 			<span class='ViewB'>$WSVersion</span>
 			</div>
 			";
@@ -335,7 +329,7 @@ echo "
 		
 		echo "
 		<div class='ViewA'>
-		MariaDB Version
+		{$LNG['MariaDBVersion']}
 		<span class='ViewB'>$MariaDBVersion</span>
 		</div>	
 		";
@@ -344,7 +338,7 @@ echo "
 		{
 		echo "
 		<div class='ViewA'>
-		PostgreSQL Version
+		{$LNG['PostgreSQLVersion']}
 		<span class='ViewB'>$PostgreSQLVersion</span>
 		</div>	
 		";
@@ -352,14 +346,14 @@ echo "
 		
 		echo "
 		<div class='ViewA'>
-		SQLite Version
+		{$LNG['SQLiteVersion']}
 		<span class='ViewB'>$SQLiteVersion</span>
 		</div>	
 		
 		
 		
 		<div class='ViewA'>
-		Operating System
+		{$LNG['OperatingSystem']}
 		<span class='ViewB'>$OS $OSVersion</span>
 		</div>	
 		";
@@ -368,7 +362,7 @@ echo "
 		{
 		echo "
 		<div class='ViewA'>
-		Disk Usage
+		{$LNG['DiskUsage']}
 		<span class='ViewB'>{$ServerDiskUsed} / {$ServerDiskSpace}</span>
 		</div>	
 		";
@@ -376,17 +370,17 @@ echo "
 
 		echo "
 		<div class='ViewA'>
-		Server Load
+		{$LNG['ServerLoad']}
 		<span class='ViewB'>$CoresUsed</span>
 		</div>
 		
 		<div class='ViewA'>
-		Memory Used
+		{$LNG['MemoryUsed']}
 		<span class='ViewB'>{$MemoryPercent}%</span>
 		</div>
 
 		<div class='ViewA'>
-		Processor
+		{$LNG['Processor']}
 		<span class='ViewB'>$Processor</span>
 		</div>
 
@@ -394,12 +388,12 @@ echo "
 
 		echo "
 		<div class='ViewA'>
-		Architecture
+		{$LNG['Architecture']}
 		<span class='ViewB'>$Architecture</span>
 		</div>	
 		
 		<div class='ViewA'>
-		Kernel Version
+		{$LNG['KernelVersion']}
 		<span class='ViewB'>$KernelVersion</span>
 		</div>	
 

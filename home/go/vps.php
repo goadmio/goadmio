@@ -1,10 +1,10 @@
 <?php
 include "navigator.php";
-$Buttons="<a href='javascript:Load(\"$CurrentFileName?Action=Renew&Page=$Page\")' class='ButtonB {$Dir}ButtonB'>Renew Expired VPS(s)</a>";
-$Buttons.="<a href='javascript:Load(\"$CurrentFileName?Action=MAC&Page=$Page\")' class='ButtonB {$Dir}ButtonB'>Generate MAC</a>";
+$Buttons="<a href='javascript:Load(\"$CurrentFileName?Action=Renew&Page=$Page\")' class='ButtonB {$Dir}ButtonB'>{$LNG['RenewExpiredVPS']}</a>";
+$Buttons.="<a href='javascript:Load(\"$CurrentFileName?Action=MAC&Page=$Page\")' class='ButtonB {$Dir}ButtonB'>{$LNG['GenerateMAC']}</a>";
 include "title.php";
 
-echo "<div class=NavigatorInfo><img src='theme/{$_SESSION['SessionTheme']}/image/info.svg' height=24 style='vertical-align:middle;padding-$OAlign:8px'>This feature is supported only on physical server hardware and will not function on VPS (Virtual Private Server) or cloud-based environments</div>";
+echo "<div class='NavigatorInfo No'><img src='theme/{$_SESSION['SessionTheme']}/image/info.svg' height=24 style='vertical-align:middle;padding-$OAlign:8px'>{$LNG['PhysicalServerOnlyNotice']}</div>";
 
 $Edit=$_REQUEST['Edit'];
 $ID=intval($_REQUEST['ID']);
@@ -58,7 +58,7 @@ if ($_REQUEST['Action']=="Suspend")
 
 If ($Delete==1 and $Step==1)
 {
-	echo Error("Delete VPS IP \"{$IP}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&ControlID=$ServiceID&VPSID=$VPSID&IP=$IP&Step=2','$ControlID')\" class=Action>Yes</a> <a href=\"javascript:Load('$CurrentFileName?ControlID=$ControlID','$ControlID')\" class=Action>No</a>");
+	echo Error("Delete VPS IP \"{$IP}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&ControlID=$ServiceID&VPSID=$VPSID&IP=$IP&Step=2','$ControlID')\" class=Action>{$LNG['Yes']}</a> <a href=\"javascript:Load('$CurrentFileName?ControlID=$ControlID','$ControlID')\" class=Action>No</a>");
 	
 	exit;
 }
@@ -66,7 +66,7 @@ If ($Delete==1 and $Step==1)
 if ($Delete==1 and $Step==2)
 {
 
-	SQL("DELETE from VPS where VPSID='$VPSID'");
+	SQL("DELETE from VPS where VPSID=?", [$VPSID]);
 	echo Error("VPS IP $IP has been deleted.");
 	
 
@@ -74,7 +74,7 @@ if ($Delete==1 and $Step==2)
 elseif ($ServerIP!="")
 {
 
-	$Result = SQL("select * from Server where ServerIP='$ServerIP'");
+	$Result = SQL("select * from Server where ServerIP=?", [$ServerIP]);
 	foreach ($Result as $Row)
 	{ 
 		$Location=$Row['Location'];
@@ -87,28 +87,28 @@ elseif ($ServerIP!="")
 	
 
 		$HostnameExists=0;
-		$Result = SQL("select Hostname from VPS where Hostname='$Hostname' and VPSID!='$VPSID'");
+		$Result = SQL("select Hostname from VPS where Hostname=? and VPSID!=?", [$Hostname,$VPSID]);
 		foreach ($Result as $Row)
 		{ 
 			$HostnameExists=1;
 		}
 
 		$IPExists=0;
-		$Result = SQL("select Hostname from VPS where IP='$IP' and VPSID!='$VPSID'");
+		$Result = SQL("select Hostname from VPS where IP=? and VPSID!=?", [$IP,$VPSID]);
 		foreach ($Result as $Row)
 		{ 
 			$IPExists=1;
 		}
 		
 		$IDExists=0;
-		$Result = SQL("select ID from VPS where ServerIP='$ServerIP' and ID='$ID' and VPSID!='$VPSID'");
+		$Result = SQL("select ID from VPS where ServerIP=? and ID=? and VPSID!=?", [$ServerIP,$ID,$VPSID]);
 		foreach ($Result as $Row)
 		{ 
 			$IDExists=1;
 		}
 
 		$MACExists=0;
-		$Result = SQL("select MAC from VPS where MAC='$MAC' and MAC!='' and VPSID!='$VPSID'");
+		$Result = SQL("select MAC from VPS where MAC=? and MAC!='' and VPSID!=?", [$MAC,$VPSID]);
 		foreach ($Result as $Row)
 		{ 
 			$MACExists=1;
@@ -126,7 +126,7 @@ elseif ($ServerIP!="")
 					if ($HostnameExists==0)
 					{
 
-						SQL("UPDATE VPS SET ID='$ID',ServerIP='$ServerIP',IP='$IP',CIDR='$CIDR',Gateway='$Gateway',MAC='$MAC',CustomerID='$CustomerID',File='$File',DiskType='$DiskType',DiskSpace='$DiskSpace',Cores='$Cores',Memory='$Memory',Hostname='$Hostname',VPSName='$VPSName',PlanName='$PlanName',Price='$Price',ExpiresOn='$ExpiresOn',Location='$Location',AvailablePlan='$AvailablePlan' where VPSID='$VPSID'");
+						SQL("UPDATE VPS SET ID=?,ServerIP=?,IP=?,CIDR=?,Gateway=?,MAC=?,CustomerID=?,File=?,DiskType=?,DiskSpace=?,Cores=?,Memory=?,Hostname=?,VPSName=?,PlanName=?,Price=?,ExpiresOn=?,Location=?,AvailablePlan=? where VPSID=?", [$ID,$ServerIP,$IP,$CIDR,$Gateway,$MAC,$CustomerID,$File,$DiskType,$DiskSpace,$Cores,$Memory,$Hostname,$VPSName,$PlanName,$Price,$ExpiresOn,$Location,$AvailablePlan,$VPSID]);
 						echo Error("VPS IP $IP updated successfully.");
 					
 						$Edit="";
@@ -176,28 +176,28 @@ elseif ($ServerIP!="")
 	{
 		
 		$HostnameExists=0;
-		$Result = SQL("select Hostname from VPS where Hostname='$Hostname'");
+		$Result = SQL("select Hostname from VPS where Hostname=?", [$Hostname]);
 		foreach ($Result as $Row)
 		{ 
 			$HostnameExists=1;
 		}
 
 		$IPExists=0;
-		$Result = SQL("select Hostname from VPS where IP='$IP'");
+		$Result = SQL("select Hostname from VPS where IP=?", [$IP]);
 		foreach ($Result as $Row)
 		{ 
 			$IPExists=1;
 		}
 		
 		$IDExists=0;
-		$Result = SQL("select ID from VPS where ServerIP='$ServerIP' and ID='$ID'");
+		$Result = SQL("select ID from VPS where ServerIP=? and ID=?", [$ServerIP,$ID]);
 		foreach ($Result as $Row)
 		{ 
 			$IDExists=1;
 		}
 
 		$MACExists=0;
-		$Result = SQL("select MAC from VPS where MAC='$MAC' and MAC!=''");
+		$Result = SQL("select MAC from VPS where MAC=? and MAC!=''", [$MAC]);
 		foreach ($Result as $Row)
 		{ 
 			$MACExists=1;
@@ -229,7 +229,7 @@ elseif ($ServerIP!="")
 						if ($Success==1)
 						{
 						$TimeStamp=time();
-						SQL("INSERT INTO VPS (ID,ServerIP,IP,CIDR,Gateway,MAC,CustomerID,File,DiskType,DiskSpace,Cores,Memory,Hostname,VPSName,PlanName,Price,ExpiresOn,Location,AvailablePlan,TimeStamp) VALUES ('$ID','$ServerIP','$IP','$CIDR','$Gateway','$MAC','$CustomerID','$File','$DiskType','$DiskSpace','$Cores','$Memory','$Hostname','$VPSName','$PlanName','$Price','$ExpiresOn','$Location','$AvailablePlan','$TimeStamp')");
+						SQL("INSERT INTO VPS (ID,ServerIP,IP,CIDR,Gateway,MAC,CustomerID,File,DiskType,DiskSpace,Cores,Memory,Hostname,VPSName,PlanName,Price,ExpiresOn,Location,AvailablePlan,TimeStamp) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", [$ID,$ServerIP,$IP,$CIDR,$Gateway,$MAC,$CustomerID,$File,$DiskType,$DiskSpace,$Cores,$Memory,$Hostname,$VPSName,$PlanName,$Price,$ExpiresOn,$Location,$AvailablePlan,$TimeStamp]);
 						echo Error("VPS IP $IP added successfully.");
 							
 						$CustomerID="";
@@ -286,7 +286,7 @@ elseif ($ServerIP!="")
 
 	if ($Edit==1)
 	{
-		$Result = SQL("select * from VPS where VPSID='$VPSID'");
+		$Result = SQL("select * from VPS where VPSID=?", [$VPSID]);
 		foreach ($Result as $Row)
 		{
 	
@@ -349,7 +349,7 @@ elseif ($ServerIP!="")
 	}
 	else
 	{
-	$Result = SQL("SELECT * FROM Plan where DiskType='$DiskType' order by DiskType,DiskSpace");
+	$Result = SQL("SELECT * FROM Plan where DiskType=? order by DiskType,DiskSpace", [$DiskType]);
 	}
 	foreach ($Result as $Row)
 	{
@@ -366,14 +366,14 @@ elseif ($ServerIP!="")
 	if (RowCount("SELECT * from Server")==0)
 	{
 
-		echo Error("There are no servers. <a href=\"javascript:Load('server.php')\" class=Action>{$LNG['AddModifyServers']}</a>");
+		echo Error("There are no servers. <a href=\"javascript:Load('server.php')\" class=Action>{$LNG['ServerManager']}</a>");
 		exit;	
 	
 	}
 
 	if (RowCount("SELECT * from Plan")==0)
 	{
-		echo Error("There are no palns. <a href=\"javascript:Load('plan.php')\" class=Action>{$LNG['AddModifyPlans']}</a>");
+		echo Error("There are no palns. <a href=\"javascript:Load('plan.php')\" class=Action>{$LNG['VPSPlans']}</a>");
 		exit;	
 	}
 
@@ -392,7 +392,7 @@ elseif ($ServerIP!="")
 		<br>
 
 		<select name='CustomerID' id='CustomerID' class=Select>
-		<option value='0' selected>Not Assigned</option>
+		<option value='0' selected>{$LNG['NotAssigned']}</option>
 		";
 		
 		for ($E=0;$E<count($Customer['CustomerID']);$E++)
@@ -427,7 +427,7 @@ elseif ($ServerIP!="")
 			{
 			echo "
 			<select name='ServerIP' id='ServerIP' onchange='Container()' class=Select>
-			<option value='' selected>Select Server IP</option>
+			<option value='' selected>{$LNG['SelectServerIP']}</option>
 			";
 			
 			for ($E=0;$E<count($Server['ServerName']);$E++)
@@ -460,7 +460,7 @@ elseif ($ServerIP!="")
 		";
 
 		echo "<select name='File' id='File' class=Select>";
-		echo "<option value='' selected>Select OS</option>";
+		echo "<option value='' selected>{$LNG['SelectOS']}</option>";
 		
 		for ($E=0;$E<count($OS['File']);$E++)
 		{
@@ -485,7 +485,7 @@ elseif ($ServerIP!="")
 		<input type='text' name='IP' value='$IP' maxlength=15 style='width:150px' class=InputText> / <input type='text' name='CIDR' value='$CIDR' maxlength=2 placeholder='CIDR' style='width:50px' class=InputText>
 		</div>
 		
-		<div class='DivInput {$Dir}DivInput'>Gateway<br>
+		<div class='DivInput {$Dir}DivInput'>{$LNG['Gateway']}<br>
 		<input type='text' name='Gateway' value='$Gateway' maxlength=15 style='width:150px' class=InputText>
 		</div>
 		
@@ -513,7 +513,7 @@ elseif ($ServerIP!="")
 			
 			<span id=DivPlan>
 			<select name='Plan' id='Plan' class=Select onchange='SetPlan()'>
-			<option value='' selected>Select Plan</option>
+			<option value='' selected>{$LNG['SelectPlan']}</option>
 			";
 			
 			for ($E=0;$E<count($Plan['PlanID']);$E++)
@@ -597,31 +597,31 @@ elseif ($ServerIP!="")
 		<tr>
 		
 		<th align='$DAlign' width='`10%'>
-		<a href=\"javascript:Load('$CurrentFileName?&SortBy=ServerIP')\">{$LNG['ServerIP']}</a>
+		<a href=\"javascript:Load('$CurrentFileName?&OrderBy=ServerIP')\">{$LNG['ServerIP']}</a>
 		</th>
 		
 		<th align='$DAlign' width='10%'>
-		<a href=\"javascript:Load('$CurrentFileName?&SortBy=IP')\">{$LNG['ContainerIP']}</a>
+		<a href=\"javascript:Load('$CurrentFileName?&OrderBy=IP')\">{$LNG['ContainerIP']}</a>
 		</th>
 
 		<th align='$DAlign' width='10%'>
-		<a href=\"javascript:Load('$CurrentFileName?&SortBy=MAC')\">{$LNG['MACAddress']}</a>
+		<a href=\"javascript:Load('$CurrentFileName?&OrderBy=MAC')\">{$LNG['MACAddress']}</a>
 		</th>
 
 		<th align='$DAlign' width='10%'>
-		<a href=\"javascript:Load('$CurrentFileName?&SortBy=PlanName')\">{$LNG['PlanName']}</a>
+		<a href=\"javascript:Load('$CurrentFileName?&OrderBy=PlanName')\">{$LNG['PlanName']}</a>
 		</th>
 		
 		<th align='$DAlign' width='10%'>
-		<a href=\"javascript:Load('$CurrentFileName?&SortBy=VPSName')\">{$LNG['VPSName']}</a>
+		<a href=\"javascript:Load('$CurrentFileName?&OrderBy=VPSName')\">{$LNG['VPSName']}</a>
 		</th>
 
 		<th align='$DAlign' width='5%'>
-		<a href=\"javascript:Load('$CurrentFileName?&SortBy=CustomerID')\">{$LNG['CustomerID']}</a>
+		<a href=\"javascript:Load('$CurrentFileName?&OrderBy=CustomerID')\">{$LNG['CustomerID']}</a>
 		</th>
 		
 		<th align='$DAlign' width='5%'>
-		<a href=\"javascript:Load('$CurrentFileName?&SortBy=Suspend')\">{$LNG['Suspend']}</a>
+		<a href=\"javascript:Load('$CurrentFileName?&OrderBy=Suspend')\">{$LNG['Suspend']}</a>
 		</th>
 
 		<th width='40%'>
@@ -636,12 +636,12 @@ elseif ($ServerIP!="")
 		";
 
 		$Table="VPS";$Field="VPSID>=1";
-		$DefaultSortBy="VPSID";
+		$DefaultOrderBy="VPSID";
 		$DefaultDirection="DESC";
 		include "include/sql.php";  
 
 		$X=0;
-		$Result = SQL($Sql);
+		$Result = SQL($SQL);
 		foreach ($Result as $Row)
 		{
 			
@@ -649,7 +649,7 @@ elseif ($ServerIP!="")
 			$CustomerID=$Row['CustomerID'];
 			if ($CustomerID==0) 
 			{
-			$CustomerID="<a href='iframe/assign.php?VPSID=$VPSID' data-fancybox data-type='iframe' class=Action>Assign</a>";
+			$CustomerID="<a href='iframe/assign.php?VPSID=$VPSID' data-fancybox data-type='iframe' class=Action>{$LNG['Assign']}</a>";
 			}
 		
 			if ($X==0)
@@ -706,10 +706,10 @@ elseif ($ServerIP!="")
 			
 			<TD align='$OAlign'>
 			
-			<a href=\"javascript:Load('$CurrentFileName?Edit=1&Action=Edit&VPSID=$VPSID&IP={$Row['IP']}')\" class=Action>Edit</a>&nbsp;
-			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&VPSID=$VPSID&IP={$Row['IP']}')\" class=Action>Delete</a>&nbsp;
-			<a href='iframe/renew.php?VPSID=$VPSID' data-fancybox data-type='iframe' class=Action>Renew</a>
-			<a href='iframe/vps.php?VPSID=$VPSID' data-fancybox data-type='iframe' class=Action>OS Reinstalls</a>
+			<a href=\"javascript:Load('$CurrentFileName?Edit=1&Action=Edit&VPSID=$VPSID&IP={$Row['IP']}')\" class=Action>{$LNG['Edit']}</a>&nbsp;
+			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&VPSID=$VPSID&IP={$Row['IP']}')\" class=Action>{$LNG['Delete']}</a>&nbsp;
+			<a href='iframe/renew.php?VPSID=$VPSID' data-fancybox data-type='iframe' class=Action>{$LNG['Renew']}</a>
+			<a href='iframe/vps.php?VPSID=$VPSID' data-fancybox data-type='iframe' class=Action>{$LNG['OSReinstalls']}</a>
 
 			</TD>
 			";

@@ -8,9 +8,7 @@ $Storage=trim($_REQUEST['Storage']);
 
 if (!in_array($_SESSION['SessionSSHUsername'], ['root', 'admin', 'go', $SSHUsername], true))
 {
-	echo "
-	Sorry, You Are Not Allowed to Access This Page
-	";
+	echo $LNG['NotAllowedAccessPage'];
 	
 	exit;
 	
@@ -110,7 +108,7 @@ if ($_REQUEST['Cron']!="" or $_REQUEST['Destination']!="" or $_REQUEST['RemoteDi
 	$Error=SSH ("set -f && /usr/bin/sudo /go/backup --cron '$Cron' --type '$Type' --destination '$Destination' --remoteserver '$RemoteServer' --key '$Key' --apikey '$ApiKey' --token '$Token' --apptoken '$AppToken' --accesstoken '$AccessToken' --accesskeyid '$AccessKeyID' --secretaccesskey '$SecretAccessKey' --endpoint '$Endpoint' --provider '$Provider' --region '$Region' --url '$Url' --vendor '$Vendor' --email '$Email' --account '$Account' --sharename '$ShareName' --remoteuser '$RemoteUser' --remotepass '$RemotePass' --megauser '$MegaUser' --megapass '$MegaPass' --opendriveuser '$OpenDriveUser' --opendrivepass '$OpenDrivePass' --pikpakuser '$PikPakUser' --pikpakpass '$PikPakPass' --protondriveuser '$ProtonDriveUser' --protondrivepass '$ProtonDrivePass' --mailruuser '$MailruUser' --mailrupass '$MailruPass' --uloztouser '$UloztoUser' --uloztopass '$UloztoPass' --webdavuser '$WebDAVUser' --webdavpass '$WebDAVPass' --idriveuser '$IDriveUser' --idrivepass '$IDrivePass' --port '$Port' --remotedir '$RemoteDir' --retention '$Retention' --sync '$Sync' --storage '$Storage' --setup 1",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 	echo Error($Error);
 	
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 	
 	exit;
 	
@@ -118,12 +116,12 @@ if ($_REQUEST['Cron']!="" or $_REQUEST['Destination']!="" or $_REQUEST['RemoteDi
 
 if ($Action=="EnableBackup")
 {
-	SQL("UPDATE Site SET Backup='1' where SiteID='$SiteID'");
+SQL("UPDATE Site SET Backup='1' where SiteID=?", [$SiteID]);
 }
 
 if ($Action=="DisableBackup")
 {
-	SQL("UPDATE Site SET Backup='0' where SiteID='$SiteID'");
+SQL("UPDATE Site SET Backup='0' where SiteID=?", [$SiteID]);
 }
 
 if ($Storage=="" or $Storage=="backup")
@@ -378,7 +376,7 @@ echo "
 <form name=\"Form\" method=\"POST\" onsubmit=\"return Submit('$CurrentFileName');\" autocomplete=\"off\" action=\"$CurrentFileName\">
 <input type=hidden name=ControlID value='$ControlID'>
 
-<div class='DivInput {$Dir}DivInput'>{$LNG['StorageBox']}:<br>
+<div class='DivInput {$Dir}DivInput'>{$LNG['StorageBox']}<br>
 
 	<label class=\"radio-enhanced\">
 		<input type='radio' name='Storage' value='backup' onclick=\"Load('schedule.php?ControlID=$ControlID&Storage=backup')\" $BackupCheck>
@@ -406,26 +404,26 @@ echo "
 
 </div>
 
-<div class='DivInput {$Dir}DivInput'>Backup Interval<br>
+<div class='DivInput {$Dir}DivInput'>{$LNG['BackupInterval']}<br>
 <select name='Cron' class=Select>
-<option value=''>Disable Backup</option>
-<option value='$M $H */1 * *' $DailySelected>Daily</option>
-<option value='$M $H */2 * *' $TwoSelected>2 Days</option>
-<option value='$M $H */3 * *' $ThereSelected>3 Days</option>
-<option value='$M $H */4 * *' $FourSelected>4 Days</option>
-<option value='$M $H */5 * *' $FiveSelected>5 Days</option>
-<option value='$M $H */6 * *' $SixSelected>6 Days</option>
-<option value='$M $H * * 6' $SATSelected>Sat</option>
-<option value='$M $H * * 0' $SUNSelected>Sun</option>
-<option value='$M $H * * 1' $MONSelected>Mon</option>
-<option value='$M $H * * 2' $TUESelected>Tue</option>
-<option value='$M $H * * 3' $WEDSelected>Wed</option>
-<option value='$M $H * * 4' $THUSelected>Thu</option>
-<option value='$M $H * * 5' $FRISelected>Fri</option>
-<option value='$M $H * * 2,6' $SatTueSelected>Sat & Tue</option>
-<option value='$M $H * * 0,3' $SunWedSelected>Sun & Wed</option>
-<option value='$M $H * * 1,4' $MonThuSelected>Mon & Thu</option>
-<option value='$M $H 1 * *' $MonthlySelected>Monthly</option>
+<option value=''>{$LNG['DisableBackup']}</option>
+<option value='$M $H */1 * *' $DailySelected>{$LNG['Daily']}</option>
+<option value='$M $H */2 * *' $TwoSelected>{$LNG['TwoDays']}</option>
+<option value='$M $H */3 * *' $ThereSelected>{$LNG['ThreeDays']}</option>
+<option value='$M $H */4 * *' $FourSelected>{$LNG['FourDays']}</option>
+<option value='$M $H */5 * *' $FiveSelected>{$LNG['FiveDays']}</option>
+<option value='$M $H */6 * *' $SixSelected>{$LNG['SixDays']}</option>
+<option value='$M $H * * 6' $SATSelected>{$LNG['Sat']}</option>
+<option value='$M $H * * 0' $SUNSelected>{$LNG['Sun']}</option>
+<option value='$M $H * * 1' $MONSelected>{$LNG['Mon']}</option>
+<option value='$M $H * * 2' $TUESelected>{$LNG['Tue']}</option>
+<option value='$M $H * * 3' $WEDSelected>{$LNG['Wed']}</option>
+<option value='$M $H * * 4' $THUSelected>{$LNG['Thu']}</option>
+<option value='$M $H * * 5' $FRISelected>{$LNG['Fri']}</option>
+<option value='$M $H * * 2,6' $SatTueSelected>{$LNG['SatAndTue']}</option>
+<option value='$M $H * * 0,3' $SunWedSelected>{$LNG['SunAndWed']}</option>
+<option value='$M $H * * 1,4' $MonThuSelected>{$LNG['MonAndThu']}</option>
+<option value='$M $H 1 * *' $MonthlySelected>{$LNG['Monthly']}</option>
 </select>
 </div>
 
@@ -454,7 +452,7 @@ echo "
 
 <div class='DivInput'>{$LNG['Destination']}<br>
 <select name='Destination' class=Select onchange='Rclone()'>
-<option value='local'>Local Disk</option>
+<option value='local'>{$LNG['LocalDisk']}</option>
 ";
 
 $Result = SQL("SELECT * FROM Rclone ORDER By Destination");
@@ -477,64 +475,64 @@ echo "
 <input type='text' name='RemoteServer' value='{$RemoteServer}' maxlength=100 class=InputText>
 </div>
 
-<div class=DivInput id=Account>Account<br>
+<div class=DivInput id=Account>{$LNG['Account']}<br>
 <input type='text' name='Account' value='{$Account}' maxlength=1000 class=InputText>
 </div>
 
 
-<div class=DivInput id=ShareName>Share Name<br>
+<div class=DivInput id=ShareName>{$LNG['ShareName']}<br>
 <input type='text' name='ShareName' value='{$ShareName}' maxlength=1000 class=InputText>
 </div>
 
-<div class=DivInput id=Key>Key<br>
+<div class=DivInput id=Key>{$LNG['Key']}<br>
 <input type='text' name='Key' value='{$Key}' maxlength=1000 class=InputText>
 </div>
 
-<div class=DivInput id=ApiKey>Api Key<br>
+<div class=DivInput id=ApiKey>{$LNG['ApiKey']}<br>
 <input type='text' name='ApiKey' value='{$ApiKey}' maxlength=1000 class=InputText>
 </div>
 
-<div class=DivInput id=Token>Token<br>
+<div class=DivInput id=Token>{$LNG['Token']}<br>
 <input type='text' name='Token' value='{$Token}' maxlength=1000 class=InputText>
 </div>
 
-<div class=DivInput id=AppToken>App Token<br>
+<div class=DivInput id=AppToken>{$LNG['AppToken']}<br>
 <input type='text' name='AppToken' value='{$AppToken}' maxlength=1000 class=InputText>
 </div>
 
-<div class=DivInput id=AccessToken>Access Token<br>
+<div class=DivInput id=AccessToken>{$LNG['AccessToken']}<br>
 <input type='text' name='AccessToken' value='{$AccessToken}' maxlength=1000 class=InputText>
 </div>
 
-<div class=DivInput id=AccessKeyID>Access Key ID<br>
+<div class=DivInput id=AccessKeyID>{$LNG['AccessKeyID']}<br>
 <input type='text' name='AccessKeyID' value='{$AccessKeyID}' maxlength=1000 class=InputText>
 </div>
 
-<div class=DivInput id=SecretAccessKey>Secret Access Key<br>
+<div class=DivInput id=SecretAccessKey>{$LNG['SecretAccessKey']}<br>
 <input type='text' name='SecretAccessKey' value='{$SecretAccessKey}' maxlength=1000 class=InputText>
 </div>
 
-<div class=DivInput id=Endpoint>Endpoint<br>
+<div class=DivInput id=Endpoint>{$LNG['Endpoint']}<br>
 <input type='text' name='Endpoint' value='{$Endpoint}' maxlength=1000 class=InputText>
 </div>
 
-<div class=DivInput id=Provider>Provider<br>
+<div class=DivInput id=Provider>{$LNG['Provider']}<br>
 <input type='text' name='Provider' value='{$Provider}' maxlength=1000 class=InputText>
 </div>
 
-<div class=DivInput id=Region>Region<br>
+<div class=DivInput id=Region>{$LNG['Region']}<br>
 <input type='text' name='Region' value='{$Region}' maxlength=1000 class=InputText>
 </div>
 
-<div class=DivInput id=Url>URL<br>
+<div class=DivInput id=Url>{$LNG['URL']}<br>
 <input type='text' name='Url' value='{$Url}' maxlength=1000 class=InputText>
 </div>
 
-<div class=DivInput id=Vendor>Vendor<br>
+<div class=DivInput id=Vendor>{$LNG['Vendor']}<br>
 <input type='text' name='Vendor' value='{$Vendor}' maxlength=1000 class=InputText>
 </div>
 
-<div class=DivInput id=Email>Email<br>
+<div class=DivInput id=Email>{$LNG['Email']}<br>
 <input type='email' name='Email' value='{$Email}' maxlength=1000 class=InputText>
 </div>
 
@@ -620,12 +618,12 @@ echo "
 <input type='text' name='RemoteDir' value='{$RemoteDir}' maxlength=100 class=InputText>
 </div>
 
-<div class=DivInput id=Retention>Retention<br>
-<input type='text' name='Retention' value='{$Retention}' maxlength=100 class=InputText> How many backups to keep
+<div class=DivInput id=Retention>{$LNG['Retention']}<br>
+<input type='text' name='Retention' value='{$Retention}' maxlength=100 class=InputText> {$LNG['HowManyBackupsToKeep']}
 </div>
 
 <div class=DivCheckbox>
-	<label class=LabelCheckbox>MySQL Sync
+	<label class=LabelCheckbox>{$LNG['MySQLSync']}
 		<input type='checkbox' name='Sync' id='Sync' value='1' $SyncChecked>
 		<span class='Checkbox'></span>
 	</label>
@@ -652,19 +650,19 @@ Echo "
 <tr>
 
 <TH align='$DAlign' width='20%'>
-<a href=\"javascript:Load('$CurrentFileName?&SortBy=Domain')\">{$LNG['Domain']}</a>
+<a href=\"javascript:Load('$CurrentFileName?&OrderBy=Domain')\">{$LNG['Domain']}</a>
 </TH>
 
 <TH align='$DAlign' width='20%'>
-<a href=\"javascript:Load('$CurrentFileName?&SortBy=Backup')\">{$LNG['BackupStatus']}</a>
+<a href=\"javascript:Load('$CurrentFileName?&OrderBy=Backup')\">{$LNG['BackupStatus']}</a>
 </TH>
 
 <TH align='$DAlign' width='20%'>
-<a href=\"javascript:Load('$CurrentFileName?&SortBy=BackupStamp')\">{$LNG['BackupDate']}</a>
+<a href=\"javascript:Load('$CurrentFileName?&OrderBy=BackupStamp')\">{$LNG['BackupDate']}</a>
 </TH>
 
 <TH align='$DAlign' width='20%'>
-<a href=\"javascript:Load('$CurrentFileName?&SortBy=SpaceUsed')\">{$LNG['DiskUsage']}</a>
+<a href=\"javascript:Load('$CurrentFileName?&OrderBy=SpaceUsed')\">{$LNG['DiskUsage']}</a>
 </TH>
 
 <TH width='20%'>
@@ -678,12 +676,12 @@ Echo "
 ";
 
 $Table="Site";$Field="Trash=0";
-$DefaultSortBy="Domain";
+$DefaultOrderBy="Domain";
 $DefaultDirection="ASC";
 include "include/sql.php";
 
 $X=0;
-$Result = SQL($Sql);
+$Result = SQL($SQL);
 foreach ($Result as $Row)
 {
 	$SiteID=$Row['SiteID'];

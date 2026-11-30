@@ -1,12 +1,12 @@
 <?php
 echo "
 <div class='SearchContainer'>
-    <input type='text' name=Search id=Search onkeyup='Search()' placeholder='Search' class='SearchInput'>
+    <input type='text' name=Search id=Search onkeyup='Search()' placeholder='{$LNG['Search']}' class='SearchInput'>
 </div>
 ";
 
 $X=0;
-$Result = SQL("select * from Control where $ServiceSql order by $SortBy");
+$Result = SQL("select * from Control where $ServiceSql order by $OrderBy");
 $categoryCount = 0;
 $lastControlMenu = null;
 
@@ -52,7 +52,7 @@ foreach ($Result as $Row)
         $MenuControlFind = "";
         $categoryId = "cat_" . preg_replace('/[^a-zA-Z0-9]/', '_', $ControlMenu) . "_" . $categoryCount;
 
-        $ResultQ = SQL("select * from Control where $ServiceSql and ControlMenu='{$Row['ControlMenu']}' ORDER BY $SortBy");
+        $ResultQ = SQL("select * from Control where $ServiceSql and ControlMenu=? ORDER BY $OrderBy", [$Row['ControlMenu']]);
         foreach ($ResultQ as $RowQ)
         {
             $BControlFind="{$LNG[$RowQ['Control']]} {$LNG[$RowQ['ControlMenu']]} {$LNG[$RowQ['SubFiles']]}";

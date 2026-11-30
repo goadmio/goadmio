@@ -25,7 +25,7 @@ $ResponderActive=intval($_REQUEST['ResponderActive']);
 
 If ($Delete==1 and $Step==1)
 {
-	echo Error("Are you sure you want to delete the autoresponder for $Email? <a href=\"javascript:Load('$CurrentFileName?Delete=1&Domain=$Domain&Email=$Email&Step=2')\" class=Action>Yes</a> <a href=\"javascript:Load('$CurrentFileName')\" class=Action>No</a>");
+	echo Error("Are you sure you want to delete the autoresponder for $Email? <a href=\"javascript:Load('$CurrentFileName?Delete=1&Domain=$Domain&Email=$Email&Step=2')\" class=Action>{$LNG['Yes']}</a> <a href=\"javascript:Load('$CurrentFileName')\" class=Action>No</a>");
 	
 	exit;
 }
@@ -35,15 +35,14 @@ if ($Delete==1 and $Step==2)
 
 	include "access.php";
 
-	$Sql = "UPDATE Mail SET ResponderSubject='',ResponderMessage='',ResponderFirstDay='',ResponderLastDay='',ResponderActive='-0' where Email='$Email'";
-	$Result = SQL($Sql);
+	$Result = SQL("UPDATE Mail SET ResponderSubject='',ResponderMessage='',ResponderFirstDay='',ResponderLastDay='',ResponderActive='-0' where Email=?", [$Email]);
 	
 	echo Error("Auto-responder has been deleted successfully for email: {$Email}");
 
 	// $Error=SSH ("/usr/bin/sudo /go/responder $Email delete",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 	// echo Error("$Error");
 	
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 
 	exit;
 
@@ -56,12 +55,10 @@ if ($ResponderSubject!="")
 	
 	if ($Email!="")
 	{
-		$Sql = "UPDATE Mail SET ResponderSubject='$ResponderSubject',ResponderMessage='$ResponderMessage',ResponderFirstDay='$ResponderFirstDay',ResponderLastDay='$ResponderLastDay',ResponderActive='$ResponderActive' where Email='$Email'";
-		$Result = SQL($Sql);
-		
+		$Result = SQL("UPDATE Mail SET ResponderSubject=?,ResponderMessage=?,ResponderFirstDay=?,ResponderLastDay=?,ResponderActive=? where Email=?", [$ResponderSubject,$ResponderMessage,$ResponderFirstDay,$ResponderLastDay,$ResponderActive,$Email]);
 		echo Error("Auto-responder created successfully for email: {$Email}");
 
-		echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+		echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 		exit;
 		
 
@@ -77,8 +74,7 @@ if ($ResponderSubject!="")
 
 	if ($Edit==1)
 	{
-		$Sql = "select * from Mail where Email='$Email'";
-		$Result = SQL($Sql);
+		$Result = SQL("select * from Mail where Email=?", [$Email]);
 		foreach ($Result as $Row)
 		{ 
 			$EmailArray=explode("@",$Row['Email']);
@@ -265,24 +261,24 @@ if ($ResponderSubject!="")
 		<tr>
 		
 		<th align='$DAlign' width='30%'>
-		Email
+		{$LNG['Email']}
 		</th>
 		
 		<th align='$DAlign' width='10%'>
-		Subject
+		{$LNG['Subject']}
 		</th>
 
 		<th align='$DAlign' width='10%'>
-		First Day
+		{$LNG['FirstDay']}
 		</th>
 		
 		<th align='$DAlign' width='10%'>
-		Last Day
+		{$LNG['LastDay']}
 		</th>
 
 
 		<th align='$DAlign' width='10%'>
-		Status
+		{$LNG['Status']}
 		</th>
 
 		<th align='$OAlign' width='20%'>
@@ -292,12 +288,12 @@ if ($ResponderSubject!="")
 		";
 		
 		$Table="Mail";$Field="ResponderSubject!=''";
-		$DefaultSortBy="Email";
+		$DefaultOrderBy="Email";
 		$DefaultDirection="ASC";
 		include "include/sql.php";
 
 		$X=0;
-		$Result = SQL($Sql);
+		$Result = SQL($SQL);
 		foreach ($Result as $Row)
 		{
 
@@ -341,8 +337,8 @@ if ($ResponderSubject!="")
 			Echo "<TD align='$LNG[OAlign]' width='20%'>";
 			
 			echo "
-			<a href=\"javascript:Load('$CurrentFileName?Edit=1&Step=1&Email={$Row['Email']}&Domain={$Row['Domain']}')\" class=Action>Edit</a>
-			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&Email={$Row['Email']}&Domain={$Row['Domain']}')\" class=Action>Delete</a>
+			<a href=\"javascript:Load('$CurrentFileName?Edit=1&Step=1&Email={$Row['Email']}&Domain={$Row['Domain']}')\" class=Action>{$LNG['Edit']}</a>
+			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&Email={$Row['Email']}&Domain={$Row['Domain']}')\" class=Action>{$LNG['Delete']}</a>
 			";
 			
 			echo "</TD>"; 

@@ -24,7 +24,7 @@ include "access.php";
 	<form name=\"Form\" method=\"POST\" onsubmit=\"return Submit('$CurrentFileName');\" autocomplete=\"off\" action=\"$CurrentFileName\">
 
 	<div class='DivInput {$Dir}DivInput'>
-	Website
+	{$LNG['Website']}
 	<br>
 	";
 
@@ -60,11 +60,11 @@ include "access.php";
 	<div class='DivInput {$Dir}DivInput'>
 	{$LNG['EncryptionKey']}
 	<br>
-	<input type='text' name='Password' id='Password' pattern='^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$' title='Must contain at least one number, one uppercase letter, one lowercase letter, and be at least 8 characters long' autocomplete='new-password' required maxlength=100 class=InputText>
+	<input type='text' name='Password' id='Password' pattern='^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$' title='{$LNG['PasswordRequirements']}' autocomplete='new-password' required maxlength=100 class=InputText>
 	</div>
 
 	<div id=DivSubmit class=DivSubmit>
-	<input type=submit value='{$LNG['EnctreptPHPCode']}' Class=InputButton>
+	<input type=submit value='{$LNG['EncodePHPCode']}' Class=InputButton>
 	</div>
 
 	

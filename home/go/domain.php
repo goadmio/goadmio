@@ -34,7 +34,7 @@ include "access.php";
 		<form name=\"Form\" method=\"POST\" onsubmit=\"return Submit('$CurrentFileName');\" autocomplete=\"off\" action=\"$CurrentFileName\">
 
 		<div class='DivInput {$Dir}DivInput'>
-		Website
+		{$LNG['Website']}
 		<br>
 		";
 
@@ -60,7 +60,7 @@ include "access.php";
 
 
 		<div class='DivInput {$Dir}DivInput'>
-		New Primary Domain
+		{$LNG['NewPrimaryDomain']}
 		<br>
 		<input type='text' name='NewDomain' id='NewDomain' pattern='^[a-z0-9][a-z0-9-]*(\.[a-z0-9][a-z0-9-]*)+$' required maxlength='253' class='InputText' placeholder='example.com'>
 		</div>
@@ -78,7 +78,7 @@ include "access.php";
 	}
 	else
 	{
-		echo Error("There are no websites. <a href=\"javascript:Load('site.php')\" class=Action>{$LNG['CreateNewAccount']}</a>");
+		echo Error("There are no websites. <a href=\"javascript:Load('site.php')\" class=Action>{$LNG['CreateAccount']}</a>");
 		exit;
 	}
 

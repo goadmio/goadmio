@@ -23,7 +23,7 @@ $Subdomain=strtolower("$Directory.$Domain");
 If ($Delete==1 and $Step==1)
 {
 
-	echo Error("Delete \"{$_REQUEST['Subdomain']}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&Subdomain={$_REQUEST['Subdomain']}&Step=2')\" class=Action>Yes</a> <a href=\"javascript:Load('$CurrentFileName?ControlID=$ControlID')\" class=Action>No</a>");
+	echo Error("Delete \"{$_REQUEST['Subdomain']}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&Subdomain={$_REQUEST['Subdomain']}&Step=2')\" class=Action>{$LNG['Yes']}</a> <a href=\"javascript:Load('$CurrentFileName?ControlID=$ControlID')\" class=Action>No</a>");
 	exit;
 	
 }
@@ -34,7 +34,7 @@ if ($Delete==1 and $Step==2)
 	$Error=SSH ("/usr/bin/sudo screen -d -m bash -c '/go/subdomain $Subdomain delete'",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 	
 	echo Error("Subdomain \"$Subdomain\" has been deleted.");
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 	
 }
 
@@ -43,8 +43,7 @@ if ($_REQUEST['Directory']!="")
 	$Domain=ValidateDomain($_REQUEST['Domain']);
 	$Domain=strtolower($Domain);
 
-	$Sql = "select SubDomainNo,Username from Site where Domain='$Domain'";
-	$Result = SQL($Sql);
+	$Result = SQL("select SubDomainNo,Username from Site where Domain=?", [$Domain]);
 	foreach ($Result as $Row)
 	{
 
@@ -52,7 +51,7 @@ if ($_REQUEST['Directory']!="")
 
 		if ($Row['SubDomainNo']==-1)
 		{
-		echo "<div class='UnderTitle'>This feature has been disabled by your administrator.</div>";
+		echo "<div class='UnderTitle'>{$LNG['FeatureDisabledByAdmin']}</div>";
 		exit;
 		}
 	
@@ -71,7 +70,7 @@ if ($_REQUEST['Directory']!="")
 		echo Error("Subdomain \"$Subdomain\" Created Successfully.");
 	}
 	
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 	exit;
 	
 }
@@ -80,7 +79,7 @@ if ($_REQUEST['Directory']!="")
 	if ($Edit==1)
 	{
 
-		$Result = SQL("select * from Subdomain where SubdomainID='$SubdomainID'");
+		$Result = SQL("select * from Subdomain where SubdomainID=?", [$SubdomainID]);
 		foreach ($Result as $Row)
 		{
 		$Username=$Row['Username'];
@@ -96,23 +95,14 @@ if ($_REQUEST['Directory']!="")
 	}
 
 	unset($Domains);
-	$Sql = "select * from Site where Trash=0 $SearchSql";
-	$Result = SQL($Sql);
+	$Result = SQL("select * from Site where Trash=0 $SearchSql");
 	foreach ($Result as $Row)
 	{
 	$Domains[]=$Row['Domain'];
 	}
 	
-	if (is_array($Domains))
-	{
-		sort($Domains);
-	}
-	else
-	{
-		echo Error("There are no websites. <a href=\"javascript:Load('site.php')\" class=Action>{$LNG['CreateNewAccount']}</a>");
-		exit;
-	}
-
+	sort($Domains);
+	
 	Echo "
 	<form name=\"Form\" method=\"POST\" onsubmit=\"return Submit('$CurrentFileName');\" autocomplete=\"off\" action=\"$CurrentFileName\">
 	<input type=hidden name=Edit value='$Edit'>
@@ -216,12 +206,12 @@ if ($_REQUEST['Directory']!="")
 		";
 		
 		$Table="Subdomain";$Field="SubdomainID>=1";
-		$DefaultSortBy="Subdomain";
+		$DefaultOrderBy="Subdomain";
 		$DefaultDirection="ASC";
 		include "include/sql.php";
 
 		$X=0;
-		$Result = SQL($Sql);
+		$Result = SQL($SQL);
 		foreach ($Result as $Row)
 		{
 		
@@ -254,8 +244,8 @@ if ($_REQUEST['Directory']!="")
 
 			<TD align='$OAlign'>
 			
-			<a href=\"javascript:Load('$CurrentFileName?Edit=1&SubdomainID={$Row['SubdomainID']}&Subdomain={$Row['Subdomain']}')\" class=Action>Edit</a>
-			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&Subdomain={$Row['Subdomain']}')\" class=Action>Delete</a>
+			<a href=\"javascript:Load('$CurrentFileName?Edit=1&SubdomainID={$Row['SubdomainID']}&Subdomain={$Row['Subdomain']}')\" class=Action>{$LNG['Edit']}</a>
+			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&Subdomain={$Row['Subdomain']}')\" class=Action>{$LNG['Delete']}</a>
 
 			</TD> 
 			";

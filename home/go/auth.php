@@ -18,7 +18,7 @@ $Domain = preg_replace("/^www\./","",$_SERVER['SERVER_NAME']);
 if ($Code=="Delete")
 {
 		echo Error("Two-Factor Authentication has been Disabled.");
-		SQL("DELETE from Auth where AuthUser='$AuthUser'");
+		SQL("DELETE from Auth where AuthUser=?", [$AuthUser]);
         SSH ("/usr/bin/sudo /go/ssh",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 		
 }
@@ -30,8 +30,8 @@ elseif ($AuthUser!="" and $AuthSecret!="" and $Code!="")
 	if ($ga->checkCode($AuthSecret, $Code))
 	{
 		echo Error("Verification Successful.");
-		SQL("DELETE from Auth where AuthUser='$AuthUser'");
-		SQL("INSERT INTO Auth (AuthUser,AuthSecret) VALUES ('$AuthUser','$AuthSecret')");
+		SQL("DELETE from Auth where AuthUser=?", [$AuthUser]);
+		SQL("INSERT INTO Auth (AuthUser,AuthSecret) VALUES (?,?)", [$AuthUser, $AuthSecret]);
 		
 		$ClientIP=ClientIP();
 		SSH ("/usr/bin/sudo /go/ssh $ClientIP",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
@@ -55,8 +55,7 @@ elseif ($AuthUser!="" and $AuthSecret!="" and $Code!="")
 	}
 
 	$AuthEnable=0;
-	$Sql = "select * from Auth where AuthUser='$AuthUser'";
-	$Result = SQL($Sql);
+	$Result = SQL("select * from Auth where AuthUser=?", [$AuthUser]);
 	foreach ($Result as $Row)
 	{
 	$AuthEnable=1;
@@ -77,7 +76,7 @@ elseif ($AuthUser!="" and $AuthSecret!="" and $Code!="")
 		<form name=\"Form\" method=\"POST\" onsubmit=\"return Submit('$CurrentFileName');\" autocomplete=\"off\" action=\"$CurrentFileName\">
 				
 		<div class='DivInput {$Dir}DivInput'>
-		Scan this QR code with Google Authenticator
+		{$LNG['ScanQRCodeWithGoogleAuthenticator']}
 		<br>
 		<img src='{$qrCodeUrl}'>
 		<input type='hidden' name=AuthUser id=AuthUser value='$AuthUser'>
@@ -88,7 +87,7 @@ elseif ($AuthUser!="" and $AuthSecret!="" and $Code!="")
 		<div class='DivInput {$Dir}DivInput'>
 		{$LNG['Code']}
 		<br>
-		<input type='Code' name='Code' id='Code' pattern='\d{6}' required title='Please enter exactly 6 digits' class=InputText>
+		<input type='Code' name='Code' id='Code' pattern='\d{6}' required title='{$LNG['EnterExactly6Digits']}' class=InputText>
 		</div>
 
 		<div id=DivSubmit class=DivSubmit>

@@ -11,9 +11,7 @@ if (!in_array($_SESSION['SessionSSHUsername'], ['root', 'admin', 'go', $SSHUsern
 
 	if ($_SESSION['SessionResellerUsername']=="")
 	{
-	echo "
-	Sorry, You Are Not Allowed to Access This Page
-	";
+	echo $LNG['NotAllowedAccessPage'];
 
 	exit;
 	}
@@ -23,7 +21,7 @@ $Date=date ("Y-m-d",mktime (date("G"),date("i")+$GMT,date("s"),date("m"),date("d
 
 echo "
 <div class='NavigatorInfo'>	
-This feature allows each domain on your server to send emails <strong>through Roundcube webmail</strong> using its own custom SMTP configuration. Enter your custom SMTP details (host, port, username, password) and when sending emails via Roundcube webmail, that domain will use its dedicated SMTP relay. To send via Roundcube, SnappyMail, Outlook, and all email client apps using a custom SMTP configuration, use <a href=\"javascript:Load('custom-smtp.php')\">Custom SMTP Relay</a> instead. Get free SMTP from: <a href='https://www.brevo.com' target='_blank' rel='noopener noreferrer'>Brevo</a> (300/day), <a href='https://www.sendpulse.com' target='_blank' rel='noopener noreferrer'>SendPulse</a> (15k/month). You must verify your domain and set up SPF/DKIM for any custom SMTP service.
+This feature allows each domain on your server to send emails <strong>through Roundcube webmail</strong> using its own custom SMTP configuration. Enter your custom SMTP details (host, port, username, password) and when sending emails via Roundcube webmail, that domain will use its dedicated SMTP relay. To send via Roundcube, SnappyMail, Outlook, and all email client apps using a custom SMTP configuration, use <a href=\"javascript:Load('custom-smtp.php')\">{$LNG['CustomSMTPRelay']}</a> instead. Get free SMTP from: <a href='https://www.brevo.com' target='_blank' rel='noopener noreferrer'>Brevo</a> (300/day), <a href='https://www.sendpulse.com' target='_blank' rel='noopener noreferrer'>SendPulse</a> (15k/month). You must verify your domain and set up SPF/DKIM for any custom SMTP service.
 </div>
 ";
     
@@ -41,31 +39,31 @@ This feature allows each domain on your server to send emails <strong>through Ro
 	<tr>
 	
     <TH align='$DAlign' width='25%'>
-    <a href=\"javascript:Load('$CurrentFileName?&SortBy=Domain')\">{$LNG['Domain']}</a>
+    <a href=\"javascript:Load('$CurrentFileName?&OrderBy=Domain')\">{$LNG['Domain']}</a>
     </TH>
 
     <TH align='$DAlign' width='20%'>
-    <a href=\"javascript:Load('$CurrentFileName?&SortBy=RoundcubeSMTPHost')\">SMTP Hostname</a>
+    <a href=\"javascript:Load('$CurrentFileName?&OrderBy=RoundcubeSMTPHost')\">{$LNG['smtp_hostname']}</a>
     </TH>
 
     <TH align='$DAlign' width='20%'>
-    <a href=\"javascript:Load('$CurrentFileName?&SortBy=RoundcubeSMTPUser')\">SMTP Username</a>
+    <a href=\"javascript:Load('$CurrentFileName?&OrderBy=RoundcubeSMTPUser')\">{$LNG['smtp_username']}</a>
     </TH>
 
     <TH align='$DAlign' width='20%'>
-    <a href=\"javascript:Load('$CurrentFileName?&SortBy=RoundcubeSMTPPass')\">SMTP Password</a>
+    <a href=\"javascript:Load('$CurrentFileName?&OrderBy=RoundcubeSMTPPass')\">{$LNG['smtp_password']}</a>
     </TH>
 
     <TH align='$DAlign' width='5%'>
-    <a href=\"javascript:Load('$CurrentFileName?&SortBy=RoundcubeSMTPPort')\">SMTP Port</a>
+    <a href=\"javascript:Load('$CurrentFileName?&OrderBy=RoundcubeSMTPPort')\">{$LNG['SMTPPort']}</a>
     </TH>
 	
     <TH align='$DAlign' width='5%'>
-    <a href=\"javascript:Load('$CurrentFileName?&SortBy=SMTPAuth')\">SMTP Auth</a>
+    <a href=\"javascript:Load('$CurrentFileName?&OrderBy=SMTPAuth')\">{$LNG['SMTPAuth']}</a>
     </TH>
 
     <TH align='$DAlign' width='5%'>
-    <a href=\"javascript:Load('$CurrentFileName?&SortBy=RoundcubeSMTPAuth')\">Active</a>
+    <a href=\"javascript:Load('$CurrentFileName?&OrderBy=RoundcubeSMTPAuth')\">{$LNG['Active']}</a>
     </TH>
 
 	</tr>
@@ -82,12 +80,12 @@ This feature allows each domain on your server to send emails <strong>through Ro
 
 	
 	$Table="Site";$Field="Trash=0";
-	$DefaultSortBy="Domain";
+	$DefaultOrderBy="Domain";
 	$DefaultDirection="ASC";
 	include "include/sql.php";
     
 	$X=0;
-    $Result = SQL($Sql);
+    $Result = SQL($SQL);
     foreach ($Result as $Row)
     {
 	$SiteID=$Row['SiteID'];
@@ -158,7 +156,7 @@ This feature allows each domain on your server to send emails <strong>through Ro
     </td>
 
 	<TD>
-	<input type='text' id='RoundcubeSMTPPort{$SiteID}' value='$RoundcubeSMTPPort' placeholder='SMTP Port' onchange=\"Setting('RoundcubeSMTPPort','$SiteID',encodeURI(document.getElementById('RoundcubeSMTPPort{$SiteID}').value),'RoundcubeSMTPPort{$SiteID}')\" class=InputZ>
+	<input type='text' id='RoundcubeSMTPPort{$SiteID}' value='$RoundcubeSMTPPort' placeholder='{$LNG['SMTPPort']}' onchange=\"Setting('RoundcubeSMTPPort','$SiteID',encodeURI(document.getElementById('RoundcubeSMTPPort{$SiteID}').value),'RoundcubeSMTPPort{$SiteID}')\" class=InputZ>
     </td>
 	
 	<TD>

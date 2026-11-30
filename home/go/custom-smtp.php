@@ -11,9 +11,7 @@ if (!in_array($_SESSION['SessionSSHUsername'], ['root', 'admin', 'go', $SSHUsern
 
 	if ($_SESSION['SessionResellerUsername']=="")
 	{
-	echo "
-	Sorry, You Are Not Allowed to Access This Page
-	";
+	echo $LNG['NotAllowedAccessPage'];
 
 	exit;
 	}
@@ -58,35 +56,35 @@ echo "
 	<tr>
 	
     <TH align='$DAlign' width='20%'>
-    <a href=\"javascript:Load('$CurrentFileName?&SortBy=Domain')\">{$LNG['Domain']}</a>
+    <a href=\"javascript:Load('$CurrentFileName?&OrderBy=Domain')\">{$LNG['Domain']}</a>
     </TH>
 
     <TH align='$DAlign' width='20%'>
-    <a href=\"javascript:Load('$CurrentFileName?&SortBy=SMTPHost')\">SMTP Hostname</a>
+    <a href=\"javascript:Load('$CurrentFileName?&OrderBy=SMTPHost')\">{$LNG['smtp_hostname']}</a>
     </TH>
 
     <TH align='$DAlign' width='20%'>
-    <a href=\"javascript:Load('$CurrentFileName?&SortBy=SMTPUser')\">SMTP Username</a>
+    <a href=\"javascript:Load('$CurrentFileName?&OrderBy=SMTPUser')\">{$LNG['smtp_username']}</a>
     </TH>
 
     <TH align='$DAlign' width='20%'>
-    <a href=\"javascript:Load('$CurrentFileName?&SortBy=SMTPPass')\">SMTP Password</a>
+    <a href=\"javascript:Load('$CurrentFileName?&OrderBy=SMTPPass')\">{$LNG['smtp_password']}</a>
     </TH>
 
     <TH align='$DAlign' width='5%'>
-    <a href=\"javascript:Load('$CurrentFileName?&SortBy=SMTPPort')\">SMTP Port</a>
+    <a href=\"javascript:Load('$CurrentFileName?&OrderBy=SMTPPort')\">{$LNG['SMTPPort']}</a>
     </TH>
 	
     <TH align='$DAlign' width='5%'>
-    <a href=\"javascript:Load('$CurrentFileName?&SortBy=SMTPAuth')\">SMTP Auth</a>
+    <a href=\"javascript:Load('$CurrentFileName?&OrderBy=SMTPAuth')\">{$LNG['SMTPAuth']}</a>
     </TH>
 
     <TH align='$DAlign' width='5%'>
-    <a href=\"javascript:Load('$CurrentFileName?&SortBy=SMTPStatus')\">Status</a>
+    <a href=\"javascript:Load('$CurrentFileName?&OrderBy=SMTPStatus')\">{$LNG['Status']}</a>
     </TH>
 
     <TH align='$DAlign' width='5%'>
-    <a href=\"javascript:Load('$CurrentFileName?&SortBy=SMTPActive')\">Active</a>
+    <a href=\"javascript:Load('$CurrentFileName?&OrderBy=SMTPActive')\">{$LNG['Active']}</a>
     </TH>
 
 	</tr>
@@ -103,12 +101,12 @@ echo "
 
 	
 	$Table="Site";$Field="Trash=0";
-	$DefaultSortBy="Domain";
+	$DefaultOrderBy="Domain";
 	$DefaultDirection="ASC";
 	include "include/sql.php";
     
 	$X=0;
-    $Result = SQL($Sql);
+    $Result = SQL($SQL);
     foreach ($Result as $Row)
     {
 	$SiteID=$Row['SiteID'];
@@ -160,7 +158,7 @@ echo "
 		} 
 		elseif ($Row['SMTPStatus']==0) 
 		{
-			$StatusCode = "<div title='Failed' style='width:20px;height:20px;border-radius:50%;background-color:#ef4444;display:inline-block;'></div>";
+			$StatusCode = "<div title='{$LNG['Failed']}' style='width:20px;height:20px;border-radius:50%;background-color:#ef4444;display:inline-block;'></div>";
 		}
 		else
 		{
@@ -187,7 +185,7 @@ echo "
     </td>
 
 	<TD>
-	<input type='text' id='SMTPPort{$SiteID}' value='$SMTPPort' placeholder='SMTP Port' onchange=\"Setting('SMTPPort','$SiteID',encodeURI(document.getElementById('SMTPPort{$SiteID}').value),'SMTPPort{$SiteID}')\" class=InputZ>
+	<input type='text' id='SMTPPort{$SiteID}' value='$SMTPPort' placeholder='{$LNG['SMTPPort']}' onchange=\"Setting('SMTPPort','$SiteID',encodeURI(document.getElementById('SMTPPort{$SiteID}').value),'SMTPPort{$SiteID}')\" class=InputZ>
     </td>
 	
 	<TD>

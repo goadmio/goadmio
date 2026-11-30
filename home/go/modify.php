@@ -11,9 +11,7 @@ if (!in_array($_SESSION['SessionSSHUsername'], ['root', 'admin', 'go', $SSHUsern
 {
 	if ($_SESSION['SessionResellerUsername']=="")
 	{
-	echo "
-	Sorry, You Are Not Allowed to Access This Page
-	";
+	echo $LNG['NotAllowedAccessPage'];
 	exit;
 	}
 }
@@ -38,13 +36,13 @@ if (!in_array($_SESSION['SessionSSHUsername'], ['root', 'admin', 'go', $SSHUsern
 	{
 	$Table="Site";$Field="Trash=0";
 	}
-	$DefaultSortBy="Domain";
+	$DefaultOrderBy="Domain";
 	$DefaultDirection="ASC";
 	include "include/sql.php";
 
 
 	$X=0;
-    $Result = SQL($Sql);
+    $Result = SQL($SQL);
     foreach ($Result as $Row)
     {
 	$SiteID=$Row['SiteID'];
@@ -62,8 +60,8 @@ if (!in_array($_SESSION['SessionSSHUsername'], ['root', 'admin', 'go', $SSHUsern
 		$TDColor="TdB";
 		}
 
-		$SelectPackage.="<select id='PackageID' name='PackageID' onchange='ModifyPackage()' class=Select><option value='0' selected>Custom</option>";
-		$ResultQ = SQL("select * from Package where UserID='{$_SESSION['SessionUserID']}' order by Name");
+		$SelectPackage.="<select id='PackageID' name='PackageID' onchange='ModifyPackage()' class=Select><option value='0' selected>{$LNG['Custom']}</option>";
+		$ResultQ = SQL("select * from Package where UserID=? order by Name", [$_SESSION['SessionUserID']]);
 		foreach ($ResultQ as $RowQ)
 		{
 			if ($RowQ['PackageID']==$Row['PackageID'])

@@ -1,7 +1,7 @@
 <?php
 
 include "navigator.php";
-// $Buttons="<a href=\"adminer.php\" target='_blank' class='ButtonB {$Dir}ButtonB'>Adminer</a>";
+// $Buttons="<a href=\"adminer.php\" target='_blank' class='ButtonB {$Dir}ButtonB'>{$LNG['Adminer']}</a>";
 include "title.php";
 
 $Name=ValidateDatabaseName($_REQUEST['Name']);
@@ -14,7 +14,7 @@ $PostgreID=intval($_REQUEST['PostgreID']);
 if ($Adminer==1)
 {
 
-	$Result = SQL("select * from Postgre where PostgreID='$PostgreID'");
+	$Result = SQL("select * from Postgre where PostgreID=?", [$PostgreID]);
 	foreach ($Result as $Row)
 	{
 	setcookie ("CookiesPostgreUser",$Row['User'],time() + (86400 * 30), "/");
@@ -29,7 +29,7 @@ exit;
 If ($Delete==1 and $Step==1)
 {
 
-	echo Error("Delete Database \"$Name\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=2&Domain={$_REQUEST['Domain']}&Name={$_REQUEST['Name']}&ControlID=$ControlID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>Yes</a> <a href=\"javascript:Load('$CurrentFileName?ServiceControl=$CurrentFileName?ControlID=$ControlID')\" class=Action>No</a>");
+	echo Error("Delete Database \"$Name\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=2&Domain={$_REQUEST['Domain']}&Name={$_REQUEST['Name']}&ControlID=$ControlID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>{$LNG['Yes']}</a> <a href=\"javascript:Load('$CurrentFileName?ServiceControl=$CurrentFileName?ControlID=$ControlID')\" class=Action>No</a>");
 	exit;
 	
 }
@@ -44,7 +44,7 @@ include "access.php";
 	$Error=SSH ("/usr/bin/sudo /go/postgre $Domain $Name AnyUsername AnyPassword delete",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 	echo Error("$Error");
 
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 
 exit;
 }
@@ -66,7 +66,7 @@ include "access.php";
 	echo Error("$Error");	
 	}
 
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 
 exit;
 }
@@ -76,7 +76,7 @@ exit;
 	{
 	$Readonly="readonly";
 	
-		$Result = SQL("select * from Postgre where PostgreID='$PostgreID'");
+		$Result = SQL("select * from Postgre where PostgreID=?", [$PostgreID]);
 		foreach ($Result as $Row)
 		{
 		$Domain=$Row['Domain'];
@@ -97,7 +97,7 @@ exit;
 		<select name='Domain' class=Select>
 		";
 		
-		$Result = SQl("select * from Site where Trash=0 $SearchSql order by Domain");
+		$Result = SQL("select * from Site where Trash=0 $SearchSql order by Domain");
 		foreach ($Result as $Row)
 		{
 			if ($Row['Domain']==$Domain)
@@ -137,7 +137,6 @@ exit;
 		else
 		{
 			echo "<input type=submit value='{$LNG['Create']}' Class=InputButton>";
-		
 		}
 		
 	echo "
@@ -166,19 +165,19 @@ exit;
 		</th>
 		
 		<th align='$DAlign' width='17%'>
-		<a href=\"javascript:Load('$CurrentFileName?SortBy=Name')\">{$LNG['Name']}</a>
+		<a href=\"javascript:Load('$CurrentFileName?OrderBy=Name')\">{$LNG['Name']}</a>
 		</th>
 		
 		<th align='$DAlign' width='17%'>
-		<a href=\"javascript:Load('$CurrentFileName?SortBy=Domain')\">{$LNG['Domain']}</a>
+		<a href=\"javascript:Load('$CurrentFileName?OrderBy=Domain')\">{$LNG['Domain']}</a>
 		</th>
 		
 		<th align='$DAlign' width='17%'>
-		<a href=\"javascript:Load('$CurrentFileName?SortBy=User')\">{$LNG['Username']}</a>
+		<a href=\"javascript:Load('$CurrentFileName?OrderBy=User')\">{$LNG['Username']}</a>
 		</th>
 		
 		<th align='$DAlign' width='17%'>
-		<a href=\"javascript:Load('$CurrentFileName?SortBy=TimeStamp')\">{$LNG['CreatedDate']}</a>
+		<a href=\"javascript:Load('$CurrentFileName?OrderBy=TimeStamp')\">{$LNG['CreatedDate']}</a>
 		</th>
 		
 		<th width='30%'>
@@ -193,13 +192,13 @@ exit;
 
 
 		$Table="Postgre";$Field="PostgreID>=1";
-		$DefaultSortBy="Name";
+		$DefaultOrderBy="Name";
 		$DefaultDirection="ASC";
 		include "include/sql.php";
 	
 
 		$X=0;
-		$Result = SQL($Sql);
+		$Result = SQL($SQL);
 		foreach ($Result as $Row)
 		{
 		
@@ -241,9 +240,9 @@ exit;
 
 			<TD align='$OAlign'>
 			
-			<a href=\"javascript:Load('$CurrentFileName?Edit=1&PostgreID={$Row['PostgreID']}&Name={$Row['Name']}&Domain={$Row['Domain']}&ControlID=$ControlID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>Edit</a>
+			<a href=\"javascript:Load('$CurrentFileName?Edit=1&PostgreID={$Row['PostgreID']}&Name={$Row['Name']}&Domain={$Row['Domain']}&ControlID=$ControlID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>{$LNG['Edit']}</a>
 			
-			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&Name={$Row['Name']}&Domain={$Row['Domain']}&ControlID=$ControlID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>Delete</a>
+			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&Name={$Row['Name']}&Domain={$Row['Domain']}&ControlID=$ControlID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>{$LNG['Delete']}</a>
 
 			</TD>
 			";

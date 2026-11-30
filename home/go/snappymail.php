@@ -10,7 +10,7 @@ $Domain = preg_replace("/^webmail\./","",$Domain);
 
 $MailID=$_REQUEST['MailID'];
 
-$Result = SQL("select * from Mail where MailID='$MailID'");
+$Result = SQL("select * from Mail where MailID=?", [$MailID]);
 foreach ($Result as $Row)
 { 
 
@@ -23,7 +23,7 @@ foreach ($Result as $Row)
 
 if ($EmailArray[1]!=$_SESSION['SessionUsername'] and $_SESSION['SessionUsername']!="root")
 {
-echo "Please login...";
+echo $LNG['PleaseLogin'];
 exit;
 }
 

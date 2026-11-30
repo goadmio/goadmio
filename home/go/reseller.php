@@ -1,13 +1,10 @@
 <?php
 include "navigator.php";
 
-if ($_SESSION['SessionUsername']!="root")
+if ($_SESSION['SessionType']!="Root")
 {
-	if ($_SESSION['SessionResellerUsername']=="")
-	{
-	echo "<div class=NavigatorInfo><img src='theme/{$_SESSION['SessionTheme']}/image/info.svg' height=24 style='vertical-align:middle;padding-$OAlign:8px'>This feature has been disabled by your administrator.</div>";
+	echo "<div class=NavigatorInfo><img src='theme/{$_SESSION['SessionTheme']}/image/info.svg' height=24 style='vertical-align:middle;padding-$OAlign:8px'>{$LNG['FeatureDisabledByAdmin']}</div>";
 	exit;
-	}
 }
 
 $Buttons="";
@@ -22,9 +19,17 @@ $Email=ValidateEmail($_REQUEST['Email']);
 $ResellerDiskSpace=intval($_REQUEST['ResellerDiskSpace']);
 $ResellerAccounts=intval($_REQUEST['ResellerAccounts']);
 
+
+If ($Username=="root" or $Username=="admin" or $Username=="go")
+{
+	echo Error("Invalid Username $Username");
+	exit;
+}
+
+
 If ($Delete==1 and $Step==1)
 {
-	echo Error("Delete Reseller \"{$Username}\"? <a href=\"javascript:Load('$CurrentFileName?Delete=1&UserID=$UserID&Username=$Username&Step=2')\" class=Action>Yes</a> <a href=\"javascript:Load('$CurrentFileName')\" class=Action>No</a>");
+	echo Error("Delete Reseller \"{$Username}\"? <a href=\"javascript:Load('$CurrentFileName?Delete=1&UserID=$UserID&Username=$Username&Step=2')\" class=Action>{$LNG['Yes']}</a> <a href=\"javascript:Load('$CurrentFileName')\" class=Action>No</a>");
 	exit;
 }
 
@@ -32,7 +37,7 @@ if ($Delete==1 and $Step==2)
 {
 
 	$DomainNo=0;
-	$Result = SQL("select * from Site where UserID='$UserID'");
+	$Result = SQL("select * from Site where UserID=?", [$UserID]);
 	foreach ($Result as $Row)
 	{
 		$DomainNo++;
@@ -42,7 +47,7 @@ if ($Delete==1 and $Step==2)
 	if ($DomainNo==0)
 	{
 
-		$Result = SQL("DELETE from User where UserID!=1 and UserID='$UserID' and (CreatedBy='1' or CreatedBy='{$_SESSION['SessionUserID']}')");
+		$Result = SQL("DELETE from User where UserID!=1 and UserID=? and (CreatedBy='1' or CreatedBy=?)", [$UserID, $_SESSION['SessionUserID']]);
 		If ($Result)
 		{
 			echo Error("Reseller $Username has been deleted.");
@@ -58,7 +63,7 @@ elseif ($Username!="" and $Email!="")
 	if ($Edit==1)
 	{
 	
-		$Result = SQL("UPDATE User SET Username='$Username',Email='$Email',ResellerDiskSpace='$ResellerDiskSpace',ResellerAccounts='$ResellerAccounts' where UserID!=1 and UserID='$UserID' and (CreatedBy='1' or CreatedBy='{$_SESSION['SessionUserID']}')");
+		$Result = SQL("UPDATE User SET Username=?,Email=?,ResellerDiskSpace=?,ResellerAccounts=? where UserID!=1 and UserID=? and (CreatedBy='1' or CreatedBy=?)", [$Username, $Email, $ResellerDiskSpace, $ResellerAccounts, $UserID, $_SESSION['SessionUserID']]);
 		If ($Result)
 		{
 		
@@ -72,7 +77,7 @@ elseif ($Username!="" and $Email!="")
 			if (trim($Password!=""))
 			{
 				$Password=md5($Password);
-				SQL("UPDATE User SET Password='$Password' where UserID!=1 and UserID='$UserID' and (CreatedBy='1' or CreatedBy='{$_SESSION['SessionUserID']}')");
+				SQL("UPDATE User SET Password=? where UserID!=1 and UserID=? and (CreatedBy='1' or CreatedBy=?)", [$Password, $UserID, $_SESSION['SessionUserID']]);
 			}
 		
 			echo Error("Reseller $Username updated successfully.");
@@ -93,7 +98,21 @@ elseif ($Username!="" and $Email!="")
 			$Password=md5($Password);
 			$TimeStamp=time();	
 
-			$UserID=SQL("INSERT INTO User (Username,UserGroup,Password,Email,ResellerDiskSpace,ResellerAccounts,CreatedBy,TimeStamp) VALUES ('$Username','2','$Password','$Email','$ResellerDiskSpace','$ResellerAccounts','{$_SESSION['SessionUserID']}','$TimeStamp')");
+			$Result = SQL("select * from User where Username=?", [$Username]);
+			foreach ($Result as $Row)
+			{
+				echo Error("The reseller username $Username already exists.");
+				exit;
+			}
+
+			$Result = SQL("select * from User where Email=?", [$Email]);
+			foreach ($Result as $Row)
+			{
+				echo Error("The reseller email $Email is already used by another reseller account.");
+				exit;
+			}
+
+			$UserID=SQL("INSERT INTO User (Username,Password,Email,ResellerDiskSpace,ResellerAccounts,CreatedBy,TimeStamp) VALUES (?,?,?,?,?,?,?)", [$Username,$Password,$Email,$ResellerDiskSpace,$ResellerAccounts,$_SESSION['SessionUserID'],$TimeStamp]);
 			If ($UserID>=1)
 			{
 				echo Error("Reseller $Username created successfully");
@@ -114,7 +133,7 @@ elseif ($Username!="" and $Email!="")
 	
 	if ($Edit==1)
 	{
-		$Result = SQL("select * from User where UserID='$UserID'");
+		$Result = SQL("select * from User where UserID=?", [(int) $UserID]);
 		foreach ($Result as $Row)
 		{
 		
@@ -134,7 +153,7 @@ elseif ($Username!="" and $Email!="")
 	<input type=hidden name=UserID value='$UserID'>
 
 	<div class='TitleB {$Dir}TitleB'>
-	{$LNG['CreateResellerAccount']}
+	{$LNG['ResellerManager']}
 	</div>
 	
 	<div class='DivInput {$Dir}DivInput'>{$LNG['Username']}<br>
@@ -195,11 +214,11 @@ elseif ($Username!="" and $Email!="")
 		<tr>
 
 		<th align='$DAlign' width='40%' height=40>
-		<a href=\"javascript:Load('$CurrentFileName?&SortBy=Username')\">Username</a>
+		<a href=\"javascript:Load('$CurrentFileName?&OrderBy=Username')\">{$LNG['Username']}</a>
 		</th>
 		
 		<th align='$DAlign' width='30%'>
-		<a href=\"javascript:Load('$CurrentFileName?&SortBy=ResellerAccounts')\">Reseller Accounts</a>
+		<a href=\"javascript:Load('$CurrentFileName?&OrderBy=ResellerAccounts')\">{$LNG['ResellerAccounts']}</a>
 		</th>
 
 		<th width='30%'>
@@ -213,13 +232,13 @@ elseif ($Username!="" and $Email!="")
 
 		";
 			
-		$Table="User";$Field="UserID>=1";
-		$DefaultSortBy="Username";
+		$Table="User";$Field="UserID!=1";
+		$DefaultOrderBy="Username";
 		$DefaultDirection="ASC";
 		include "include/sql.php";
 		
 		$X=0;
-		$Result = SQL($Sql);
+		$Result = SQL($SQL);
 		foreach ($Result as $Row)
 		{
 			
@@ -251,8 +270,8 @@ elseif ($Username!="" and $Email!="")
 			
 			<TD align='$OAlign'>
 			
-			<a href=\"javascript:Load('$CurrentFileName?Edit=1&UserID={$Row['UserID']}&Username={$Row['Username']}')\" class=Action>Edit</a>&nbsp;
-			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&UserID={$Row['UserID']}&Username={$Row['Username']}')\" class=Action>Delete</a>&nbsp;
+			<a href=\"javascript:Load('$CurrentFileName?Edit=1&UserID={$Row['UserID']}&Username={$Row['Username']}')\" class=Action>{$LNG['Edit']}</a>&nbsp;
+			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&UserID={$Row['UserID']}&Username={$Row['Username']}')\" class=Action>{$LNG['Delete']}</a>&nbsp;
 
 			</TD>
 			";

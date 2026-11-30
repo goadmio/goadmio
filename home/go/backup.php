@@ -68,7 +68,7 @@ $Email=trim($_REQUEST['Email']);
 	echo Error("{$LNG['WorkingOnIt']} ($Domain/$Type-backup-$Date-$Domain.tar.gz)...");
 	}
 	
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 	
 	exit;
 
@@ -90,7 +90,7 @@ $Email=trim($_REQUEST['Email']);
 	{
 		$HomeDirectorySelected="selected";
 		
-		$Result = SQL("select * from Site where Domain='{$_SESSION['SessionDomain']}'");
+		$Result = SQL("select * from Site where Domain=?", [$_SESSION['SessionDomain']]);
 		foreach ($Result as $Row)
 		{
 			$Email=$Row['AdminEmail'];
@@ -105,9 +105,7 @@ $Email=trim($_REQUEST['Email']);
 	<div class='DivInput {$Dir}DivInput'>{$LNG['Domain']}<br>
 	";
 
-
-		$Sql = "select * from Site where Trash=0 $SearchSql";
-		$Result = SQL($Sql);
+		$Result = SQL("select * from Site where Trash=0 $SearchSql");
 		foreach ($Result as $Row)
 		{
 		$Account['Domain'][]=$Row['Domain'];
@@ -137,10 +135,10 @@ $Email=trim($_REQUEST['Email']);
 	
 	<div class='DivInput {$Dir}DivInput'>{$LNG['Type']}<br>
 	<select name='Type' class=Select>
-	<option value='full'>Full Backup</option>
-	<option value='database'>Database Backup</option>
-	<option value='www'>Home Directory Backup</option>
-	<option value='mail'>Mail Backup</option>
+	<option value='full'>{$LNG['FullBackup']}</option>
+	<option value='database'>{$LNG['DatabaseBackup']}</option>
+	<option value='www'>{$LNG['HomeDirectoryBackup']}</option>
+	<option value='mail'>{$LNG['MailBackup']}</option>
 	</select>
 	</div>
 

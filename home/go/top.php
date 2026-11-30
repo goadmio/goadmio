@@ -8,7 +8,7 @@ echo "
 &nbsp;<span class=Header> Welcome {$_SESSION['SessionUsername']}
 
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img src='theme/{$_SESSION['SessionTheme']}/image/logout.svg' style='height:20px;vertical-align:middle'> <a class=Header href=\"javascript:Load('logout.php')\">Logout</a>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img src='theme/{$_SESSION['SessionTheme']}/image/logout.svg' style='height:20px;vertical-align:middle'> <a class=Header href=\"javascript:Load('logout.php')\">{$LNG['Logout']}</a>
 
 &nbsp;
 

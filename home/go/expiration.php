@@ -9,9 +9,7 @@
 
 		if ($_SESSION['SessionResellerUsername']=="")
 		{
-		echo "
-		Sorry, You Are Not Allowed to Access This Page
-		";
+		echo $LNG['NotAllowedAccessPage'];
 
 		exit;
 		}
@@ -29,15 +27,13 @@ if ($_REQUEST['ExpiresOn']!="")
 	$Description=$_REQUEST['Description'];
 	$ExpiresOn=substr($_REQUEST['ExpiresOn'],6,4)."-".substr($_REQUEST['ExpiresOn'],3,2)."-".substr($_REQUEST['ExpiresOn'],0,2);
 
-	$Sql = "select Domain from Site where SiteID='$SiteID'";
-    $Result = SQL($Sql);
+	$Result = SQL("select Domain from Site where SiteID=?", [$SiteID]);
     foreach ($Result as $Row)
     {
 	$Domain=$Row['Domain'];
 	}
-
-	$Sql = "UPDATE Site SET FullName='$FullName',Mobile='$Mobile',Email='$Email',ExpiresOn='$ExpiresOn',Description='$Description' where SiteID='$SiteID'";
-	$Result = SQL($Sql);
+	
+	$Result = SQL("UPDATE Site SET FullName=?,Mobile=?,Email=?,ExpiresOn=?,Description=? where SiteID=?", [$FullName,$Mobile,$Email,$ExpiresOn,$Description,$SiteID]);
 	If ($Result)
 	{
 	echo Error("Expiration date updated successfully.");
@@ -45,10 +41,7 @@ if ($_REQUEST['ExpiresOn']!="")
 	
 }
 
-	
-	
-
-	$Result = SQL("select * from Site where SiteID='$SiteID'");
+	$Result = SQL("select * from Site where SiteID=?", [$SiteID]);
 	foreach ($Result as $Row)
 	{
 	$Domain=$Row['Domain'];
@@ -68,27 +61,27 @@ if ($_REQUEST['ExpiresOn']!="")
 	{$LNG['CustomerProfile']}
 	</div>
 
-	<div class='DivInput {$Dir}DivInput'>Domain<br>
+	<div class='DivInput {$Dir}DivInput'>{$LNG['Domain']}<br>
 	<input type='text' name='Domain' value='$Domain' readonly maxlength=100 class=InputText>
 	</div>
 
-	<div class='DivInput {$Dir}DivInput'>Name<br>
+	<div class='DivInput {$Dir}DivInput'>{$LNG['Name']}<br>
 	<input type='text' name='FullName' id='FullName' value='$FullName' maxlength=100 class=InputText>
 	</div>
 
-	<div class='DivInput {$Dir}DivInput'>Mobile<br>
+	<div class='DivInput {$Dir}DivInput'>{$LNG['Mobile']}<br>
 	<input type='text' name='Mobile' id='Mobile' value='$Mobile' maxlength=100 class=InputText>
 	</div>
 
-	<div class='DivInput {$Dir}DivInput'>Email<br>
+	<div class='DivInput {$Dir}DivInput'>{$LNG['Email']}<br>
 	<input type='text' name='Email' id='Email' value='$Email' maxlength=100 class=InputText>
 	</div>
 
-	<div class='DivInput {$Dir}DivInput'>Expires On<br>
+	<div class='DivInput {$Dir}DivInput'>{$LNG['ExpiresOn']}<br>
 	<input type='text' name='ExpiresOn' id='ExpiresOn' value='$ExpiresOn' maxlength=100 class=InputText>
 	</div>
 
-	<div class='DivInput {$Dir}DivInput'>Description<br>
+	<div class='DivInput {$Dir}DivInput'>{$LNG['Description']}<br>
 	<textarea name='Description' rows=7 id='Description' class='TextArea DivScroll'>$Description</textarea>
 	</div>
 

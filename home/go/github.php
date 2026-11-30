@@ -31,7 +31,7 @@ if ($_REQUEST['URL']!="")
 		echo Error("We’re downloading files from GitHub in the background. You can safely close this page - the download will continue.");
 		echo Progress("Download in progress",$ProgressFile);
 		
-		echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+		echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 		exit;
 		
 	}
@@ -40,7 +40,7 @@ if ($_REQUEST['URL']!="")
 		echo Error("Directory $Directory not Exists.");
 	}
 	
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 	
 	exit;
 }
@@ -105,12 +105,12 @@ $Header=DesignCode($Header,"$Control (Header)");
 echo $Header;
 
 $Table="Github";$Field="GithubID>=1";
-$DefaultSortBy="Directory";
+$DefaultOrderBy="Directory";
 $DefaultDirection="ASC";
 include "include/sql.php";
 
 $X=0;		
-$Result = SQL($Sql);
+$Result = SQL($SQL);
 foreach ($Result as $Row)
 {
 	$GithubID=$Row['GithubID'];

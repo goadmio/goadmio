@@ -5,11 +5,11 @@ include "title.php";
 
 if (!StartsWith(getcwd(),"/usr/local/goadmio"))
 {
-	echo "Invalid GoAdmio Path";
+	echo $LNG['InvalidPath'];
 	exit;
 }
 
-$SortBy=$_REQUEST['SortBy'];
+$OrderBy=$_REQUEST['OrderBy'];
 $Step=$_REQUEST['Step'];
 $Delete=$_REQUEST['Delete'];
 $Action=$_REQUEST['Action'];
@@ -49,7 +49,7 @@ If ($Delete==1 and $Step==1)
 {
 	include "access.php";
 	
-	echo Error("Delete $Domain ? <a href=\"javascript:Load(' $CurrentFileName?Delete=1&&Step=2&Username=$Username&Domain=$Domain&SiteID=$SiteID')\" class=Action>Yes</a> <a href=\"javascript:Load('$CurrentFileName?ServiceControl=$CurrentFileName')\" class=Action>No</a>");
+	echo Error("Delete $Domain ? <a href=\"javascript:Load(' $CurrentFileName?Delete=1&&Step=2&Username=$Username&Domain=$Domain&SiteID=$SiteID')\" class=Action>{$LNG['Yes']}</a> <a href=\"javascript:Load('$CurrentFileName?ServiceControl=$CurrentFileName')\" class=Action>No</a>");
 	exit;
 	
 }
@@ -60,7 +60,7 @@ If ($Delete==1 and $Step==2)
 		
 	$Error=SSH ("sudo screen -d -m bash -c '/go/delete $Domain > /var/log/go/delete/$Domain.log'",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 	echo Error("Account $Domain ($Username) has been terminated.");
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 	exit;
 	
 }
@@ -71,12 +71,12 @@ $Header=DesignCode($Header,"$Control (Header)");
 echo $Header;
 
 $Table="Site";$Field="Trash=0";
-$DefaultSortBy="Domain";
+$DefaultOrderBy="Domain";
 $DefaultDirection="ASC";
 include "include/sql.php";    
 
 $X=0;
-$Result = SQL($Sql);
+$Result = SQL($SQL);
 foreach ($Result as $Row)
 {
 	$SiteID=$Row['SiteID'];

@@ -5,7 +5,7 @@
 include "nav.php";
 if ($_SESSION['SessionType'] == "Root")
 {
-$Buttons="<a href=\"javascript:Load('$CurrentFileName?Action=Repair&Name=all')\" class='ButtonB {$Dir}ButtonB'>Repair All</a>";
+$Buttons="<a href=\"javascript:Load('$CurrentFileName?Action=Repair&Name=all')\" class='ButtonB {$Dir}ButtonB'>{$LNG['RepairAll']}</a>";
 }
 include "title.php";
 
@@ -28,7 +28,7 @@ If ($Action=="Repair")
 	echo Error("Repairing MySQL Database $Name{$Error}");
 	}
 	
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 
 exit;
 }
@@ -41,12 +41,12 @@ exit;
 	
 
 	$Table="Mysql";$Field="MysqlID>=1";
-	$DefaultSortBy="Name";
+	$DefaultOrderBy="Name";
 	$DefaultDirection="ASC";
 	include "include/sql.php";
 
 	$X=0;
-    $Result = SQL($Sql);
+    $Result = SQL($SQL);
     foreach ($Result as $Row)
     {
 		$Name=$Row['Name'];

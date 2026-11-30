@@ -27,7 +27,7 @@ if ($Action=="Delete")
 {
 	include "access.php";
 	
-	SQL("DELETE FROM Block WHERE IP='$IP'");
+	SQL("DELETE FROM Block WHERE IP=?", [$IP]);
 
 	$Error=SSH ("sudo screen -d -m bash -c '/go/unblock $IP > /var/log/go/block/unblock-$IP-go-$Domain.log'",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 	echo Error("The following IP address is now able to access your site: $IP");
@@ -38,7 +38,7 @@ elseif ($_REQUEST['IP']!="")
 	include "access.php";
 
 	$Error=SSH ("sudo screen -d -m bash -c '/go/block $IP go $Domain > /var/log/go/block/block-$IP-go-$Domain.log'",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
-	echo Error("Users from the IP address(es) $IP will not be able to access your site. <a href=\"javascript:Load('$CurrentFileName?Action=Delete&IP=$IP&Domain=$Domain&Username=$Username')\" class=Action>Undo</a>");
+	echo Error("Users from the IP address(es) $IP will not be able to access your site. <a href=\"javascript:Load('$CurrentFileName?Action=Delete&IP=$IP&Domain=$Domain&Username=$Username')\" class=Action>{$LNG['Undo']}</a>");
 
 
 	
@@ -152,12 +152,12 @@ elseif ($_REQUEST['IP']!="")
 
 
 	$Table="Block";$Field="BlockID>=1";
-	$DefaultSortBy="BlockID";
+	$DefaultOrderBy="BlockID";
 	$DefaultDirection="DESC";
 	include "include/sql.php";
 
 	$X=0;
-	$Result = SQL($Sql);
+	$Result = SQL($SQL);
 	foreach ($Result as $Row)
 	{
 	
@@ -187,7 +187,7 @@ elseif ($_REQUEST['IP']!="")
 
 		<TD align='$OAlign'>
 		
-		<a href=\"javascript:Load('$CurrentFileName?Action=Delete&IP={$Row['IP']}&Domain={$Row['Domain']}&Username={$Row['Username']}')\" class=Action>Delete</a>
+		<a href=\"javascript:Load('$CurrentFileName?Action=Delete&IP={$Row['IP']}&Domain={$Row['Domain']}&Username={$Row['Username']}')\" class=Action>Unblock</a>
 
 		</TD>
 		"; 

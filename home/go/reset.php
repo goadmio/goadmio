@@ -10,8 +10,7 @@ include("/usr/local/goadmio/include/config/smtp.php");
 $Domain=str_replace(["www.","webmail.","go."],"",$_SERVER['HTTP_HOST']);
 $OTP=$_REQUEST['OTP'];
 
-$Sql = "select * from Config where ConfigID=1";
-$Result = SQL($Sql);
+$Result = SQL("select * from Config where ConfigID=1");
 foreach ($Result as $Row)
 {
 	$SSHPassword=$Row['SSHPassword'];
@@ -41,9 +40,7 @@ if ($formSubmitted)
 	
 		if (strlen($OTP)>=6)
 		{
-		
-			$Sql = "select * FROM Site where Domain='$Domain' and OTP='$OTP'";
-			$Result = SQL($Sql);
+            $Result = SQL("select * FROM Site where Domain=? and OTP=?", [$Domain, $OTP]);
 			foreach ($Result as $Row)
 			{
 				$Error=SSH ("/usr/bin/sudo /go/password $Domain $Password",$SSHUsername,$SSHPassword);
@@ -54,8 +51,7 @@ if ($formSubmitted)
 				$OTP=sprintf("%06s",mt_rand(0,999999));
 				$OTP=md5("$OTP|$Password");
 
-				
-				SQL("UPDATE Site SET OTP='$OTP' WHERE Domain='$Domain';");
+                SQL("UPDATE Site SET OTP=? WHERE Domain=?", [$OTP, $Domain]);
 			}
 
 		}
@@ -416,7 +412,7 @@ if ($formSubmitted)
         <div class="login-container">
             <div class="login-header">
                 <!-- logo – same as login panel -->
-                <img src="image/logo.svg" alt="Logo" class="login-logo" onerror="this.style.display='none'" />
+                <img src="image/logo.svg" alt="<?php echo $LNG['Logo']; ?>" class="login-logo" onerror="this.style.display='none'" />
             </div>
 
             <div class="login-form">
@@ -425,7 +421,7 @@ if ($formSubmitted)
                     <div class="success-container">
                         <span class="success-icon">🔐</span>
                         <div class="success-text">✅ Password has been changed successfully</div>
-                        <div class="success-subtext">Your password has been updated. You can now login with your new password.</div>
+                        <div class="success-subtext"><?php echo $LNG['PasswordUpdatedCanLogin']; ?></div>
                     </div>
                     
                     <!-- Hidden inputs (keep hidden fields) -->
@@ -453,7 +449,7 @@ if ($formSubmitted)
                         <!-- New password (with toggle) -->
                         <div class="input-group">
                             <div class="password-wrapper">
-                                <input type="password" name="NewPassword" id="NewPassword" placeholder="New password" required title="Enter new password" autocomplete="new-password" />
+                                <input type="password" name="NewPassword" id="NewPassword" placeholder="<?php echo $LNG['NewPasswordPlaceholder']; ?>" required title="Enter new password" autocomplete="new-password" />
                                 <button type="button" class="toggle-password" id="toggleNewPassword" aria-label="Show/Hide password">👁️</button>
                             </div>
                         </div>
@@ -461,14 +457,14 @@ if ($formSubmitted)
                         <!-- Confirm password -->
                         <div class="input-group">
                             <div class="password-wrapper">
-                                <input type="password" name="ConfirmPassword" id="ConfirmPassword" placeholder="Confirm new password" required title="Re-enter new password" autocomplete="new-password" />
+                                <input type="password" name="ConfirmPassword" id="ConfirmPassword" placeholder="<?php echo $LNG['ConfirmNewPasswordPlaceholder']; ?>" required title="Re-enter new password" autocomplete="new-password" />
                                 <button type="button" class="toggle-password" id="toggleConfirmPassword" aria-label="Show/Hide password">👁️</button>
                             </div>
                         </div>
 
                         <!-- Dark mode toggle (same as login) -->
                         <div class="toggle-group">
-                            <label for="darkModeToggleReset">Dark Mode</label>
+                            <label for="darkModeToggleReset"><?php echo $LNG['DarkMode']; ?></label>
                             <label class="toggle-switch">
                                 <input type="checkbox" id="darkModeToggleReset" />
                                 <span class="slider"></span>

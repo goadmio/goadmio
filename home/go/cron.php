@@ -1,7 +1,9 @@
 <?php
 include "navigator.php";
+include "no.php";
 $Buttons="";
 include "title.php";
+
 
 $Edit=$_REQUEST['Edit'];
 $Delete=$_REQUEST['Delete'];
@@ -11,8 +13,7 @@ $Domain=ValidateDomain($_REQUEST['Domain']);
 
 if ($Domain!="")
 {
-	$Sql = "select Username from Site where Domain='$Domain'";
-	$Result = SQL($Sql);
+	$Result = SQL("select Username from Site where Domain=?", [$Domain]);
 	foreach ($Result as $Row)
 	{
 	$Username=$Row['Username'];
@@ -32,7 +33,7 @@ $TimeStamp=time();
 If ($Delete==1 and $Step==1)
 {
 
-	echo Error("Delete Cron ID \"$CronID\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&Domain={$_REQUEST['Domain']}&CronID=$CronID&Step=2')\" class=Action>Yes</a> <a href=\"javascript:Load('$CurrentFileName?ControlID=$ControlID')\" class=Action>No</a>");
+	echo Error("Delete Cron ID \"$CronID\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&Domain={$_REQUEST['Domain']}&CronID=$CronID&Step=2')\" class=Action>{$LNG['Yes']}</a> <a href=\"javascript:Load('$CurrentFileName?ControlID=$ControlID')\" class=Action>No</a>");
 	exit;
 	
 }
@@ -40,7 +41,7 @@ If ($Delete==1 and $Step==1)
 if ($Delete==1 and $Step==2)
 {
 	include "access.php";
-	SQL("DELETE FROM Cron WHERE CronID='$CronID'");
+	SQL("DELETE FROM Cron WHERE CronID=?", [$CronID]);
 	echo Error("Cron Job \"$CronID\" Deleted Successfully.");
 }
 
@@ -50,11 +51,11 @@ if ($_REQUEST['Action']=="Active")
 
 	if ($_REQUEST['Active']=="1")
 	{
-		SQL("update Cron set Active=0 where CronID='$CronID'");	
+		SQL("update Cron set Active=0 where CronID=?", [$CronID]);	
 	}
 	else
 	{
-		SQL("update Cron set Active=1 where CronID='$CronID'");
+		SQL("update Cron set Active=1 where CronID=?", [$CronID]);
 	}
 	
 	SSH ("/usr/bin/sudo /go/cron $Domain",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
@@ -64,8 +65,7 @@ if ($_REQUEST['Action']=="Active")
 
 if ($_REQUEST['Action']=="Run")
 {
-	$Sql = "select * from Cron where CronID='$CronID' AND Domain='$Domain'";
-	$Result = SQL($Sql);
+	$Result = SQL("select * from Cron where CronID=? AND Domain=?", [$CronID,$Domain]);
 	foreach ($Result as $Row)
 	{
 	$Username=$Row['Username'];
@@ -76,7 +76,7 @@ if ($_REQUEST['Action']=="Run")
 	
 	echo Error("<b># $Command</b><br><pre style='width:100%;overflow:hidden'>$Error</pre>");
 
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 	exit;
 }
 
@@ -89,7 +89,7 @@ if ($_REQUEST['Minute']!="")
 	if ($Domain=="" or $Username=="")
 	{
 		echo Error("No Domain Or Username.");
-		echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+		echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 		exit;
 	}
 
@@ -97,35 +97,31 @@ if ($_REQUEST['Minute']!="")
 	{
 		if ($Edit==1)
 		{
-			
-			$Sql = "select CronID from Cron where Domain='$Domain' and Command='$Command' AND CronID!='$CronID'";
-			$Result = SQL($Sql);
+			$Result = SQL("select CronID from Cron where Domain=? and Command=? AND CronID!=?", [$Domain,$Command,$CronID]);
 			foreach ($Result as $Row)
 			{
 				echo Error("Command \"$Command\" Already Exists.");
-				echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+				echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 				exit;
 			}
 
 		
-			SQL("UPDATE Cron SET Minute='$Minute',Hour='$Hour',DayMonth='$DayMonth',Month='$Month',DayWeek='$DayWeek',Command='$Command',Description='$Description' WHERE CronID='$CronID'");
+			SQL("UPDATE Cron SET Minute=?,Hour=?,DayMonth=?,Month=?,DayWeek=?,Command=?,Description=? WHERE CronID=?", [$Minute,$Hour,$DayMonth,$Month,$DayWeek,$Command,$Description,$CronID]);
 			echo Error("Cron Job \"$CronID\" Edited Successfully.");
 			
 		}
 		else
 		{
-			
-			$Sql = "select CronID from Cron where Domain='$Domain' and Command='$Command'";
-			$Result = SQL($Sql);
+			$Result = SQL("select CronID from Cron where Domain=? and Command=?", [$Domain,$Command]);
 			foreach ($Result as $Row)
 			{
 				echo Error("Command \"$Command\" Already Exists.");
-				echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+				echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 				exit;
 			}
 
 		
-			$CronID=SQL("INSERT INTO Cron (Domain,Username,Minute,Hour,DayMonth,Month,DayWeek,Command,Description,TimeStamp) VALUES ('$Domain','$Username','$Minute','$Hour','$DayMonth','$Month','$DayWeek','$Command','$Description','$TimeStamp')");
+			$CronID=SQL("INSERT INTO Cron (Domain,Username,Minute,Hour,DayMonth,Month,DayWeek,Command,Description,TimeStamp) VALUES (?,?,?,?,?,?,?,?,?,?)", [$Domain,$Username,$Minute,$Hour,$DayMonth,$Month,$DayWeek,$Command,$Description,$TimeStamp]);
 			echo Error("Cron Job \"$CronID\" Created Successfully.");
 		}
 		
@@ -137,7 +133,7 @@ if ($_REQUEST['Minute']!="")
 	echo Error("Cron \"$Command\" not Allowed.");
 	}
 	
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 	exit;
 	
 }
@@ -146,7 +142,7 @@ if ($_REQUEST['Minute']!="")
 	if ($Edit==1)
 	{
 
-		$Result = SQL("select * from Cron where CronID='$CronID'");
+		$Result = SQL("select * from Cron where CronID=?", [$CronID]);
 		foreach ($Result as $Row)
 		{
 		$Minute=$Row['Minute'];
@@ -166,17 +162,8 @@ if ($_REQUEST['Minute']!="")
 	$Account['Domain'][]=$Row['Domain'];
 	$Account['Username'][]=$Row['Username'];
 	}
-		
-		
-	if (is_array($Account['Domain']))
-	{
-		array_multisort($Account['Domain'], SORT_ASC, SORT_STRING,$Account['Username'], SORT_NUMERIC, SORT_DESC);
-	}
-	else
-	{
-		echo Error("There are no websites. <a href=\"javascript:Load('site.php')\" class=Action>{$LNG['CreateNewAccount']}</a>");
-		exit;
-	}
+			
+	array_multisort($Account['Domain'], SORT_ASC, SORT_STRING,$Account['Username'], SORT_NUMERIC, SORT_DESC);
 
 	if ($Minute=="") {$Minute="*";}
 	if ($Hour=="") {$Hour="*";}
@@ -188,7 +175,7 @@ if ($_REQUEST['Minute']!="")
 echo "<div style=\"font-family: var(--font-family-system, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif);border-bottom:1px solid var(--border-tertiary)\">
     <div style=\"background: var(--header-background, #1a1a1a); padding: 1rem 1.5rem; border-bottom: 1px solid var(--header-border-color, rgba(255, 255, 255, 0.16));\">
         <h3 style=\"margin: 0; font-weight: 600; font-size: 1.25rem; color: var(--text-primary);\">⏰ Cron Jobs — Automated Tasks</h3>
-        <p style=\"margin: 0.25rem 0 0; opacity: 0.8; font-size: 0.85rem; color: var(--header-text-color);\">Schedule commands/scripts to run at specific times</p>
+        <p style=\"margin: 0.25rem 0 0; opacity: 0.8; font-size: 0.85rem; color: var(--header-text-color);\">{$LNG['CronScheduleDescription']}</p>
     </div>
     <div style=\"padding: 1.5rem; background: var(--window-background, #000000);\">
         <div style=\"background: var(--control-background, #2C2C2E); border-left: 4px solid var(--control-accent, #0A84FF); padding: 0.75rem 1rem; border-radius: 10px; margin-bottom: 1rem;\">
@@ -249,7 +236,7 @@ echo "<div style=\"font-family: var(--font-family-system, -apple-system, BlinkMa
 	<input type=hidden name=CronID value='$CronID'>
 
 
-	<div class='DivInput {$Dir}DivInput'>Domain:<br>
+	<div class='DivInput {$Dir}DivInput'>{$LNG['Domain']}<br>
 	";
 
 		echo "<select name='Domain' id='Domain' class=Select>";
@@ -271,7 +258,7 @@ echo "<div style=\"font-family: var(--font-family-system, -apple-system, BlinkMa
 	</div>
 
 
-	<div class='DivInput {$Dir}DivInput'>Cron Schedule:<br>
+	<div class='DivInput {$Dir}DivInput'>{$LNG['CronSchedule']}<br>
 	<input type='text' name='Minute' value='$Minute' pattern='([0-5]?[0-9]|\*)' title='0-59 or *' size='3' required class=InputText style='width:9%;text-align:center'>
 	<input type='text' name='Hour' value='$Hour' pattern='([01]?[0-9]|2[0-3]|\*)' title='0-23 or *' size='3' required class=InputText style='width:9%;text-align:center'>
 	<input type='text' name='DayMonth' value='$DayMonth' pattern='(0?[1-9]|[12][0-9]|3[01]|\*)' title='1-31 or *' size='3' required class=InputText style='width:9%;text-align:center'>
@@ -279,11 +266,11 @@ echo "<div style=\"font-family: var(--font-family-system, -apple-system, BlinkMa
 	<input type='text' name='DayWeek' value='$DayWeek' pattern='([0-7]|\*)' title='0-7 (0/7=Sun) or *' size='3' required class=InputText style='width:9%;text-align:center'>
 	</div>
 
-	<div class='DivInput {$Dir}DivInput'>Command:<br>
+	<div class='DivInput {$Dir}DivInput'>{$LNG['Command']}<br>
 	<input type='text' name='Command' value='$Command' maxlength=255 required class=InputText>
 	</div>
 
-	<div class='DivInput {$Dir}DivInput'>Description:<br>
+	<div class='DivInput {$Dir}DivInput'>{$LNG['Description']}<br>
 	<input type='text' name='Description' value='$Description' maxlength=50 class=InputText>
 	</div>
 
@@ -318,19 +305,19 @@ echo "<div style=\"font-family: var(--font-family-system, -apple-system, BlinkMa
 		</th>
 		
 		<th align='$DAlign' width='20%'>
-		Cron Schedule
+		{$LNG['CronSchedule']}
 		</th>
 		
 		<th align='$DAlign' width='20%'>
-		Command
+		{$LNG['Command']}
 		</th>
 		
 		<th align='$DAlign' width='20%'>
-		Description
+		{$LNG['Description']}
 		</th>
 
 		<th align='$DAlign' width='5%'>
-		Active
+		{$LNG['Active']}
 		</th>
 
 
@@ -342,12 +329,12 @@ echo "<div style=\"font-family: var(--font-family-system, -apple-system, BlinkMa
 		";
 		
 		$Table="Cron";$Field="CronID>=1";
-		$DefaultSortBy="CronID";
+		$DefaultOrderBy="CronID";
 		$DefaultDirection="DESC";
 		include "include/sql.php";
 
 		$X=0;
-		$Result = SQL($Sql);
+		$Result = SQL($SQL);
 		foreach ($Result as $Row)
 		{
 			$ID=$Row['CronID'];
@@ -413,9 +400,9 @@ echo "<div style=\"font-family: var(--font-family-system, -apple-system, BlinkMa
 
 			<TD align='$OAlign'>
 			
-			<a href=\"javascript:Load('$CurrentFileName?Edit=1&CronID={$Row['CronID']}&Domain={$Row['Domain']}')\" class=Action>Edit</a>
-			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&CronID={$Row['CronID']}&&Domain={$Row['Domain']}')\" class=Action>Delete</a>
-			<a href=\"javascript:Load('$CurrentFileName?Action=Run&CronID={$Row['CronID']}&&Domain={$Row['Domain']}')\" class=Action>Run</a>
+			<a href=\"javascript:Load('$CurrentFileName?Edit=1&CronID={$Row['CronID']}&Domain={$Row['Domain']}')\" class=Action>{$LNG['Edit']}</a>
+			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&CronID={$Row['CronID']}&&Domain={$Row['Domain']}')\" class=Action>{$LNG['Delete']}</a>
+			<a href=\"javascript:Load('$CurrentFileName?Action=Run&CronID={$Row['CronID']}&&Domain={$Row['Domain']}')\" class=Action>{$LNG['Run']}</a>
 
 			</TD> 
 			";

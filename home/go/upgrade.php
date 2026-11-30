@@ -31,7 +31,7 @@ $SSHAlert=intval($_REQUEST['SSHAlert']);
 
 	if ($_SESSION['SessionType']!="Root")
 	{
-		echo "Sorry, You Are Not Allowed to Access This Page";
+		echo $LNG['NotAllowedAccessPage'];
 		exit;
 	}
 

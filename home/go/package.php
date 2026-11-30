@@ -25,26 +25,21 @@ $ControlFile=implode("|",$_REQUEST['ControlFile']);
 
 If ($Delete==1 and $Step==1)
 {
-	echo Error("Delete Package \"{$Name}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&ControlID=$ServiceID&PackageID=$PackageID&Name=$Name&Step=2','$ControlID')\" class=Action>Yes</a> <a href=\"javascript:Load('$CurrentFileName?ControlID=$ControlID','$ControlID')\" class=Action>No</a>");
+	echo Error("Delete Package \"{$Name}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&ControlID=$ServiceID&PackageID=$PackageID&Name=$Name&Step=2','$ControlID')\" class=Action>{$LNG['Yes']}</a> <a href=\"javascript:Load('$CurrentFileName?ControlID=$ControlID','$ControlID')\" class=Action>No</a>");
 	
 	exit;
 }
 
 if ($Delete==1 and $Step==2)
 {
-
-	SQL("DELETE from Package where PackageID='$PackageID'");
+	SQL("DELETE from Package where PackageID=?", [$PackageID]);
 	echo Error("Package $Name has been deleted.");
-	
-
 }
 elseif ($Name!="" and $Action!="Edit")
 {
 	if ($Edit==1)
 	{
-	
-	
-		SQL("UPDATE Package SET Name='$Name',DiskSpace='$DiskSpace',Bandwidth='$Bandwidth',Inode='$Inode',FTPNo='$FTPNo',EmailNo='$EmailNo',DatabaseNo='$DatabaseNo',SubDomainNo='$SubDomainNo',AliasNo='$AliasNo',AddonNo='$AddonNo',Shell='$Shell',SSLCertificate='$SSLCertificate',ControlFile='$ControlFile' where PackageID='$PackageID'");
+		SQL("UPDATE Package SET Name=?,DiskSpace=?,Bandwidth=?,Inode=?,FTPNo=?,EmailNo=?,DatabaseNo=?,SubDomainNo=?,AliasNo=?,AddonNo=?,Shell=?,SSLCertificate=?,ControlFile=? where PackageID=?", [$Name,$DiskSpace,$Bandwidth,$Inode,$FTPNo,$EmailNo,$DatabaseNo,$SubDomainNo,$AliasNo,$AddonNo,$Shell,$SSLCertificate,$ControlFile,$PackageID]);
 		echo Error("Package $Name updated successfully.");
 	
 		$Edit="";
@@ -52,7 +47,7 @@ elseif ($Name!="" and $Action!="Edit")
 	else
 	{
 		$TimeStamp=time();
-	    SQL("INSERT INTO Package (Name,DiskSpace,Bandwidth,Inode,FTPNo,EmailNo,DatabaseNo,SubDomainNo,AliasNo,AddonNo,Shell,SSLCertificate,ControlFile,TimeStamp,UserID) VALUES ('$Name','$DiskSpace','$Bandwidth','$Inode','$FTPNo','$EmailNo','$DatabaseNo','$SubDomainNo','$AliasNo','$AddonNo','$Shell','$SSLCertificate','$ControlFile','$TimeStamp','{$_SESSION['SessionUserID']}')");
+		SQL("INSERT INTO Package (Name,DiskSpace,Bandwidth,Inode,FTPNo,EmailNo,DatabaseNo,SubDomainNo,AliasNo,AddonNo,Shell,SSLCertificate,ControlFile,TimeStamp,UserID) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", [$Name,$DiskSpace,$Bandwidth,$Inode,$FTPNo,$EmailNo,$DatabaseNo,$SubDomainNo,$AliasNo,$AddonNo,$Shell,$SSLCertificate,$ControlFile,$TimeStamp,$_SESSION['SessionUserID']]);
 		echo Error("Package $Name created successfully.");
 		
 	}
@@ -74,8 +69,7 @@ elseif ($Name!="" and $Action!="Edit")
 
 	if ($Edit==1)
 	{
-		$Sql = "select * from Package where PackageID='$PackageID'";
-		$Result = SQL($Sql);
+		$Result = SQL("select * from Package where PackageID=?", [$PackageID]);
 		foreach ($Result as $Row)
 		{ 
 	
@@ -109,31 +103,31 @@ elseif ($Name!="" and $Action!="Edit")
 
 	<div class='DivInput {$Dir}DivInput'>
 	{$LNG['DiskSpace']}<br>
-	<input type='text' name='DiskSpace' value='$DiskSpace' placeholder='Unlimited' maxlength=100 class=InputText> MB
+	<input type='text' name='DiskSpace' value='$DiskSpace' placeholder='{$LNG['Unlimited']}' maxlength=100 class=InputText> MB
 	</div>
 	
 	<div class='DivInput {$Dir}DivInput'>{$LNG['MonthlyBandwidth']}<br>
-	<input type='text' name='Bandwidth' value='$Bandwidth' placeholder='Unlimited' maxlength=100 class=InputText> MB
+	<input type='text' name='Bandwidth' value='$Bandwidth' placeholder='{$LNG['Unlimited']}' maxlength=100 class=InputText> MB
 	</div>
 
 	<div class='DivInput {$Dir}DivInput'>{$LNG['InodeLimit']}<br>
-	<input type='text' name='Inode' value='$Inode' placeholder='Unlimited' maxlength=10 class=InputText> Files
+	<input type='text' name='Inode' value='$Inode' placeholder='{$LNG['Unlimited']}' maxlength=10 class=InputText> {$LNG['Files']}
 	</div>
 
 	<div class='DivInput {$Dir}DivInput'>{$LNG['MaxFTPAccounts']}<br>
-	<input type='text' name='FTPNo' value='$FTPNo' placeholder='Unlimited' maxlength=100 class=InputText>
+	<input type='text' name='FTPNo' value='$FTPNo' placeholder='{$LNG['Unlimited']}' maxlength=100 class=InputText>
 	</div>
 	
 	<div class='DivInput {$Dir}DivInput'>{$LNG['MaxEmailAccounts']}<br>
-	<input type='text' name='EmailNo' value='$EmailNo' placeholder='Unlimited' maxlength=100 class=InputText>
+	<input type='text' name='EmailNo' value='$EmailNo' placeholder='{$LNG['Unlimited']}' maxlength=100 class=InputText>
 	</div>
 	
 	<div class='DivInput {$Dir}DivInput'>{$LNG['MaxDatabases']}<br>
-	<input type='text' name='DatabaseNo' value='$DatabaseNo' placeholder='Unlimited' maxlength=100 class=InputText>
+	<input type='text' name='DatabaseNo' value='$DatabaseNo' placeholder='{$LNG['Unlimited']}' maxlength=100 class=InputText>
 	</div>
 	
 	<div class='DivInput {$Dir}DivInput'>{$LNG['MaxSubDomains']}<br>
-	<input type='text' name='SubDomainNo' value='$SubDomainNo' placeholder='Unlimited' maxlength=100 class=InputText>
+	<input type='text' name='SubDomainNo' value='$SubDomainNo' placeholder='{$LNG['Unlimited']}' maxlength=100 class=InputText>
 	</div>
 	
 	<div class='DivInput {$Dir}DivInput'>{$LNG['MaxParkedDomains']}<br>
@@ -238,11 +232,11 @@ elseif ($Name!="" and $Action!="Edit")
 		</th>
 		
 		<th align='$DAlign' width='38%'>
-		<a href=\"javascript:Load('$CurrentFileName?&SortBy=Name')\">Name</a>
+		<a href=\"javascript:Load('$CurrentFileName?&OrderBy=Name')\">{$LNG['Name']}</a>
 		</th>
 		
 		<th align='$DAlign' width='30%'>
-		<a href=\"javascript:Load('$CurrentFileName?&SortBy=DiskSpace')\">Disk Space</a>
+		<a href=\"javascript:Load('$CurrentFileName?&OrderBy=DiskSpace')\">{$LNG['DiskSpace']}</a>
 		</th>
 
 		<th width='30%'>
@@ -256,10 +250,9 @@ elseif ($Name!="" and $Action!="Edit")
 		";
 
 		$X=0;
-		$Result = SQL("SELECT * FROM Package WHERE UserID='{$_SESSION['SessionUserID']}' ORDER BY Name");
+		$Result = SQL("SELECT * FROM Package WHERE UserID=? ORDER BY Name", [$_SESSION['SessionUserID']]);
 		foreach ($Result as $Row)
 		{
-			
 			$PackageID=$Row['PackageID'];
 			$Email=$Row['Email'];
 		
@@ -294,8 +287,8 @@ elseif ($Name!="" and $Action!="Edit")
 			
 			<TD align='$OAlign'>
 			
-			<a href=\"javascript:Load('$CurrentFileName?Edit=1&Action=Edit&PackageID={$Row['PackageID']}&Name={$Row['Name']}')\" class=Action>Edit</a>&nbsp;
-			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&PackageID={$Row['PackageID']}&Name={$Row['Name']}')\" class=Action>Delete</a>&nbsp;
+			<a href=\"javascript:Load('$CurrentFileName?Edit=1&Action=Edit&PackageID={$Row['PackageID']}&Name={$Row['Name']}')\" class=Action>{$LNG['Edit']}</a>&nbsp;
+			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&PackageID={$Row['PackageID']}&Name={$Row['Name']}')\" class=Action>{$LNG['Delete']}</a>&nbsp;
 
 			</TD>
 			";

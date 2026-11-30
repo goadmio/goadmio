@@ -22,7 +22,7 @@ $Priority=intval($_REQUEST['Priority']);
 if ($Priority>=1)
 {
 
-	SQL("update SMTP set Priority=$Priority where SMTPID='$SMTPID'");
+	SQL("update SMTP set Priority=? where SMTPID=?", [$Priority,$SMTPID]);
 	
 	$Priority=0;
 	$Result = SQL("select * from SMTP ORDER BY Priority");
@@ -30,7 +30,7 @@ if ($Priority>=1)
 	{
 	$Priority=$Priority+10;
 	$SMTPID=$Row['SMTPID'];
-	SQL("update SMTP set Priority=$Priority where SMTPID='$SMTPID'");	
+	SQL("update SMTP set Priority=? where SMTPID=?", [$Priority,$SMTPID]);	
 	}
 	
 	SSH ("/usr/bin/sudo screen -d -m bash -c '/go/vmail'",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
@@ -60,11 +60,11 @@ if ($Action=="Active")
 
 	if ($_REQUEST['Active']=="1")
 	{
-		SQL("update SMTP set Active=0 where SMTPID='$SMTPID'");	
+		SQL("update SMTP set Active=0 where SMTPID=?", [$SMTPID]);	
 	}
 	else
 	{
-		SQL("update SMTP set Active=1 where SMTPID='$SMTPID'");
+		SQL("update SMTP set Active=1 where SMTPID=?", [$SMTPID]);
 	}
 	
 	SSH ("/usr/bin/sudo screen -d -m bash -c '/go/vmail'",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
@@ -75,16 +75,16 @@ if ($Action=="Active")
 If ($Delete==1 and $Step==1)
 {
 
-	echo Error("Delete SMTP Hostname \"{$SMTPHost}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&SMTPID={$_REQUEST['SMTPID']}&SMTPHost={$_REQUEST['SMTPHost']}&Step=2')\" class=Action>Yes</a> <a href=\"javascript:Load('$CurrentFileName?ControlID=$ControlID')\" class=Action>No</a>");
+	echo Error("Delete SMTP Hostname \"{$SMTPHost}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&SMTPID={$_REQUEST['SMTPID']}&SMTPHost={$_REQUEST['SMTPHost']}&Step=2')\" class=Action>{$LNG['Yes']}</a> <a href=\"javascript:Load('$CurrentFileName?ControlID=$ControlID')\" class=Action>No</a>");
 	exit;
 	
 }
 
 if ($Delete==1 and $Step==2)
 {
-	SQL("DELETE FROM SMTP WHERE SMTPID='$SMTPID'");
+	SQL("DELETE FROM SMTP WHERE SMTPID=?", [$SMTPID]);
 	echo Error("SMTP Hostname \"$SMTPHost\" has been deleted.");
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 
 	SSH ("/usr/bin/sudo screen -d -m bash -c '/go/vmail'",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 
@@ -99,34 +99,34 @@ if ($SMTPHost!="" and $SMTPPort>=1)
 	if ($Edit==1)
 	{
 
-		$Result = SQL("select * from SMTP where SMTPHost='$SMTPHost' and SMTPPort='$SMTPPort' AND SMTPID!='$SMTPID'");
+		$Result = SQL("select * from SMTP where SMTPHost=? and SMTPPort=? AND SMTPID!=?", [$SMTPHost,$SMTPPort,$SMTPID]);
 		foreach ($Result as $Row)
 		{
 			echo Error("Hostname \"$SMTPHost\" already exists.");
-			echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+			echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 			exit;
 		}
 	
-		SQL("UPDATE SMTP SET SMTPHost='$SMTPHost',SMTPPort='$SMTPPort',SMTPUser='$SMTPUser',SMTPPass='$SMTPPass',SMTPStatus='-1' where SMTPID='$SMTPID'");
+		SQL("UPDATE SMTP SET SMTPHost=?,SMTPPort=?,SMTPUser=?,SMTPPass=?,SMTPStatus='-1' where SMTPID=?", [$SMTPHost,$SMTPPort,$SMTPUser,$SMTPPass,$SMTPID]);
 		echo Error("SMTP Hostname \"$SMTPHost\" Edited Successfully.");
 	}
 	else
 	{
 	
-		$Result = SQL("select * from SMTP where SMTPHost='$SMTPHost' and SMTPPort='$SMTPPort'");
+		$Result = SQL("select * from SMTP where SMTPHost=? and SMTPPort=?", [$SMTPHost,$SMTPPort]);
 		foreach ($Result as $Row)
 		{
 			echo Error("Hostname \"$SMTPHost\" already exists.");
-			echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+			echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 			exit;
 		}
 	
 		$Priority=time();
-		SQL("INSERT INTO SMTP (SMTPHost,SMTPPort,SMTPUser,SMTPPass,Priority,SMTPStatus) VALUES ('$SMTPHost','$SMTPPort','$SMTPUser','$SMTPPass','$Priority','-1')");
+		SQL("INSERT INTO SMTP (SMTPHost,SMTPPort,SMTPUser,SMTPPass,Priority,SMTPStatus) VALUES (?,?,?,?,?,'-1')", [$SMTPHost,$SMTPPort,$SMTPUser,$SMTPPass,$Priority]);
 		echo Error("SMTP Hostname \"$SMTPHost\" Created Successfully.");
 	}
 	
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 	
 	SSH ("/usr/bin/sudo screen -d -m bash -c '/go/vmail'",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 	
@@ -137,7 +137,7 @@ if ($SMTPHost!="" and $SMTPPort>=1)
 
 	if ($Edit==1)
 	{
-		$Result = SQL("select * from SMTP where SMTPID='$SMTPID'");
+		$Result = SQL("select * from SMTP where SMTPID=?", [$SMTPID]);
 		foreach ($Result as $Row)
 		{
 		$SMTPHost=$Row['SMTPHost'];
@@ -150,7 +150,7 @@ if ($SMTPHost!="" and $SMTPPort>=1)
 
 
 echo "
-<div class=NavigatorInfo>
+<div class='NavigatorInfo No'>
 Route outgoing email through an external SMTP server (also known as a smart host) to improve deliverability. Get free SMTP from <a href=\"https://www.brevo.com\" target=\"_blank\" rel=\"noopener noreferrer\">Brevo</a>, <a href=\"https://www.sendpulse.com\" target=\"_blank\" rel=\"noopener noreferrer\">SendPulse</a>. You can add many SMTP relays; if one fails, the next one will run. To make the server send via local SMTP, remove or deactivate all SMTP relay services.
 </div>
 ";
@@ -225,7 +225,7 @@ Route outgoing email through an external SMTP server (also known as a smart host
 
 <div class=DivCheckbox>
 
-	<label class=LabelCheckbox onclick=\"javascript:Load('$CurrentFileName?Action=Auth&SMTPAuth=$SMTPAuth&Page=$Page&ScrollTo=TR{$ID}')\">Enable SMTP Authentication
+	<label class=LabelCheckbox onclick=\"javascript:Load('$CurrentFileName?Action=Auth&SMTPAuth=$SMTPAuth&Page=$Page&ScrollTo=TR{$ID}')\">{$LNG['EnableSMTPAuthentication']}
 		<input type='checkbox' name='SMTPAuth' id='SMTPAuth' value='yes' $SMTPAuthChecked>
 		<span class='Checkbox'></span>
 	</label>
@@ -264,11 +264,11 @@ Route outgoing email through an external SMTP server (also known as a smart host
 		</th>
 		
 		<th align='$OAlign' width='10%'>
-		Priority
+		{$LNG['Priority']}
 		</th>
 
 		<th align='$OAlign' width='6%'>
-		Status
+		{$LNG['Status']}
 		</th>
 
 		<th align='$OAlign' width='15%'>
@@ -279,13 +279,13 @@ Route outgoing email through an external SMTP server (also known as a smart host
 		";
 		
 		$Table="SMTP";$Field="SMTPID>=1";
-		$DefaultSortBy="Priority";
+		$DefaultOrderBy="Priority";
 		$DefaultDirection="ASC";
 		include "include/sql.php";
 
 		$Priority=0;
 		$X=0;
-		$Result = SQL($Sql);
+		$Result = SQL($SQL);
 		foreach ($Result as $Row)
 		{
 		
@@ -328,7 +328,7 @@ Route outgoing email through an external SMTP server (also known as a smart host
 			} 
 			elseif ($Row['SMTPStatus']==0) 
 			{
-				$StatusCode = "<div title='Failed' style='width:20px;height:20px;border-radius:50%;background-color:#ef4444;display:inline-block;'></div>";
+				$StatusCode = "<div title='{$LNG['Failed']}' style='width:20px;height:20px;border-radius:50%;background-color:#ef4444;display:inline-block;'></div>";
 			}
 			else
 			{
@@ -360,8 +360,8 @@ Route outgoing email through an external SMTP server (also known as a smart host
 
 			<TD align='$OAlign'>
 			
-			<a href=\"javascript:Load('$CurrentFileName?Edit=1&SMTPID={$Row['SMTPID']}')\" class=Action>Edit</a>
-			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&SMTPID={$Row['SMTPID']}&SMTPHost={$Row['SMTPHost']}')\" class=Action>Delete</a>
+			<a href=\"javascript:Load('$CurrentFileName?Edit=1&SMTPID={$Row['SMTPID']}')\" class=Action>{$LNG['Edit']}</a>
+			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&SMTPID={$Row['SMTPID']}&SMTPHost={$Row['SMTPHost']}')\" class=Action>{$LNG['Delete']}</a>
 
 			</TD> 
 			";

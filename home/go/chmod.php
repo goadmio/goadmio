@@ -10,28 +10,25 @@ $Permission=ValidateUsername($_REQUEST['Permission']);
 
 	if ($Action=="Enable")
 	{
-		$Result = SQL("select * from Site where Domain='$Domain'");
+		$Result = SQL("select * from Site where Domain=?", [$Domain]);
 		foreach ($Result as $Row)
 		{
 		$PHPVersion=$Row['PHPVersion'];
 		}
 
-	
-		SQL("UPDATE Site set FPM='1' where Domain='$Domain'");
-	
+		SQL("UPDATE Site set FPM='1' where Domain=?", [$Domain]);
 		$Error=SSH ("/usr/bin/sudo /go/apache $Domain $PHPVersion",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 		echo Error("$Error");
 	}
 	elseif ($Action=="Disable")
 	{
-		$Result = SQL("select * from Site where Domain='$Domain'");
+		$Result = SQL("select * from Site where Domain=?", [$Domain]);
 		foreach ($Result as $Row)
 		{
 		$PHPVersion=$Row['PHPVersion'];
 		}
 
-		SQL("UPDATE Site set FPM='0' where Domain='$Domain'");
-	
+		SQL("UPDATE Site set FPM='0' where Domain=?", [$Domain]);
 		$Error=SSH ("/usr/bin/sudo /go/apache $Domain $PHPVersion",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 		echo Error("$Error");
 	}
@@ -39,7 +36,7 @@ $Permission=ValidateUsername($_REQUEST['Permission']);
 	{
 		include "access.php";
 
-		SQL("UPDATE Site SET Permission='$Permission' where Domain='$Domain'");
+		SQL("UPDATE Site SET Permission=? where Domain=?", [$Permission, $Domain]);
 
 		$Error=SSH ("/usr/bin/sudo screen -d -m bash -c '/go/fix $Domain $Permission'",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 		echo Error("File and folder permissions for $Domain has been changed [$Permission].");
@@ -60,7 +57,7 @@ $Permission=ValidateUsername($_REQUEST['Permission']);
 	<tr>
 	
     <TH align='$DAlign' width='50%'>
-    <a href=\"javascript:Load('$CurrentFileName?&SortBy=Domain')\">Domain</a>
+    <a href=\"javascript:Load('$CurrentFileName?&OrderBy=Domain')\">{$LNG['Domain']}</a>
     </TH>
 	
     <TH width='10%'>
@@ -68,7 +65,7 @@ $Permission=ValidateUsername($_REQUEST['Permission']);
     </TH>
 	
     <TH width='40%'>
-	Permissions
+	{$LNG['Permissions']}
     </TH>
 	
 	</tr>
@@ -78,12 +75,12 @@ $Permission=ValidateUsername($_REQUEST['Permission']);
 	";
 	
 	$Table="Site";$Field="Trash=0";
-	$DefaultSortBy="Domain";
+	$DefaultOrderBy="Domain";
 	$DefaultDirection="ASC";
 	include "include/sql.php";
 
 	$X=0;
-    $Result = SQL($Sql);
+    $Result = SQL($SQL);
     foreach ($Result as $Row)
     {
 	$SiteID=$Row['SiteID'];
@@ -151,7 +148,7 @@ $Permission=ValidateUsername($_REQUEST['Permission']);
 				<input type='radio' onclick=\"Load('$CurrentFileName?Domain=$Domain&Permission=755')\" checked='checked'>
 				<span class=\"radio-custom\"></span>
 				<span class=\"radio-label-text\">
-				755 Dirs / 644 Files
+				{$LNG['Permission755']}
 				</span>
 			</label>
 			";
@@ -163,7 +160,7 @@ $Permission=ValidateUsername($_REQUEST['Permission']);
 				<input type='radio' onclick=\"Load('$CurrentFileName?Domain=$Domain&Permission=755')\">
 				<span class=\"radio-custom\"></span>
 				<span class=\"radio-label-text\">
-				755 Dirs / 644 Files
+				{$LNG['Permission755']}
 				</span>
 			</label>
 			";

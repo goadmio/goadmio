@@ -16,16 +16,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['Email']))
 	$OTP=sprintf("%06s",mt_rand(0,999999));
 	$OTP=md5("$OTP|$Password");
 	
-	SQL("UPDATE Site SET OTP='$OTP' WHERE Domain='$Domain';");
+  SQL("UPDATE Site SET OTP=? WHERE Domain=?;", [$OTP, $Domain]);
 
 	$URL = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
 	$URL = str_replace("/forgot.php","",$URL);
 
 	$Email=$_POST['Email'];
 	$Mobile=$Email;
-	
-	$Sql = "select * FROM Site where Domain='$Domain' and (Email='$Email' OR Mobile='$Mobile')";
-	$Result = SQL($Sql);
+
+  $Result = SQL("select * FROM Site where Domain=? and (Email=? OR Mobile=?)", [$Domain, $Email, $Mobile]);
 	foreach ($Result as $Row)
 	{
 		
@@ -34,13 +33,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['Email']))
 		<td align='center'>
 		<img src='$URL/image/logo.svg' width=48 height=48>
 		<br>
-		Don't worry, it happens!
+		{$LNG['ForgotEmailDontWorry']}
 		<br>
-		To create a new password, just follow this link:<br>
-		<a href='$URL/reset.php?OTP=$OTP'>Create a new password</a>
+		{$LNG['ForgotEmailFollowLink']}<br>
+		<a href='$URL/reset.php?OTP=$OTP'>{$LNG['CreateNewPassword']}</a>
 		<br>
 		<br>
-		Link doesn't work? Copy the following link to your browser address bar:
+		{$LNG['LinkDoesntWork']}
 		<br>
 		$URL/reset.php?OTP=$OTP
 		</td>
@@ -390,7 +389,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['Email']))
 <div class="go-login-wrapper" id="goLoginWrapper">
   <div class="login-container">
     <div class="login-header">
-      <img src="image/logo.svg" alt="Logo" class="login-logo" onerror="this.style.display='none'" />
+      <img src="image/logo.svg" alt="<?php echo $LNG['Logo']; ?>" class="login-logo" onerror="this.style.display='none'" />
     </div>
 
     <div class="login-form">
@@ -398,9 +397,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['Email']))
         <!-- SUCCESS STATE -->
         <div class="success-container show" id="successContainer">
           <span class="success-icon">📧</span>
-          <div class="success-title">Check your inbox</div>
+          <div class="success-title"><?php echo $LNG['CheckYourInbox']; ?></div>
           <div class="success-message">
-            An email with instructions for creating a new password has been sent to 
+            <?php echo $LNG['ResetEmailSent']; ?> 
             <strong><?php echo htmlspecialchars($_POST['Email'] ?? ''); ?></strong>
           </div>
           <div class="success-actions">
@@ -415,11 +414,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['Email']))
         <input type="hidden" name="SessionTheme" id="SessionTheme" value="light" />
 
         <div class="reset-instruction">
-          Enter your email or mobile number and we’ll send you a link to reset your password
+          <?php echo $LNG['ResetPasswordInstruction']; ?>
         </div>
 
         <div class="input-group">
-          <input type="text" name="Email" id="Email" placeholder="Email or mobile number" required title="Enter your email or mobile" autocomplete="username" value="<?php echo isset($_POST['Email']) ? htmlspecialchars($_POST['Email']) : ''; ?>" />
+          <input type="text" name="Email" id="Email" placeholder="<?php echo $LNG['EmailOrMobileNumber']; ?>" required title="Enter your email or mobile" autocomplete="username" value="<?php echo isset($_POST['Email']) ? htmlspecialchars($_POST['Email']) : ''; ?>" />
         </div>
 
         <button type="submit" class="login-btn" id="sendOtpBtn">Send Link →</button>
@@ -435,10 +434,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['Email']))
         <input type="hidden" name="TargetFrame" value="" />
         <input type="hidden" name="SessionTheme" id="SessionThemeReset" value="light" />
         <div class="input-group">
-          <input type="password" name="NewPassword" id="NewPassword" placeholder="New password" />
+          <input type="password" name="NewPassword" id="NewPassword" placeholder="<?php echo $LNG['NewPasswordPlaceholder']; ?>" />
         </div>
         <div class="input-group">
-          <input type="password" name="ConfirmPassword" id="ConfirmPassword" placeholder="Confirm new password" />
+          <input type="password" name="ConfirmPassword" id="ConfirmPassword" placeholder="<?php echo $LNG['ConfirmNewPasswordPlaceholder']; ?>" />
         </div>
         <button type="submit" class="login-btn">Reset password →</button>
         <div id="DivResetMessage" class="auth-message"></div>
@@ -496,7 +495,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['Email']))
       const val = emailInput.value.trim();
       if (!val) {
         e.preventDefault();
-        msgDiv.innerHTML = '<span style="color: var(--login-alert);">Please enter your email or mobile</span>';
+        msgDiv.innerHTML = '<span style="color: var(--login-alert);"><?php echo $LNG['PleaseEnterEmailOrMobile']; ?></span>';
         return false;
       }
       // Allow submission - PHP will handle the success message

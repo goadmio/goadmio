@@ -1,5 +1,7 @@
 <?php
 include "navigator.php";
+$Buttons="";
+include "title.php";
 
 $TimeStamp=time();
 
@@ -107,7 +109,7 @@ if ($_REQUEST['Shutdown']!="")
 	</div>
 	
 	<div class=DivInput>
-	Reboot Password
+	{$LNG['RebootPassword']}
 	<br>
 	<input type='text' name='RebootPassword' value='$RebootPassword' class=InputText>
 	</div>
@@ -116,25 +118,25 @@ if ($_REQUEST['Shutdown']!="")
 	<label class=\"radio-enhanced\">
 		<input type='radio' name='Shutdown' value='Now' onclick='ShutdownMethod()' checked>
 		<span class=\"radio-custom\"></span>
-		<span class=\"radio-label-text\">Immediately</span>
+		<span class=\"radio-label-text\">{$LNG['Immediately']}</span>
 	</label>
 
 	<label class=\"radio-enhanced\">
 		<input type='radio' name='Shutdown' value='Delay' onclick='ShutdownMethod()'>
 		<span class=\"radio-custom\"></span>
-		<span class=\"radio-label-text\">Delay</span>
+		<span class=\"radio-label-text\">{$LNG['Delay']}</span>
 	</label>
 
 	<label class=\"radio-enhanced\">
 		<input type='radio' name='Shutdown' value='ScheduleTime' onclick='ShutdownMethod()'>
 		<span class=\"radio-custom\"></span>
-		<span class=\"radio-label-text\">Schedule Time</span>
+		<span class=\"radio-label-text\">{$LNG['ScheduleTime']}</span>
 	</label>
 
 	</div>
 
 	<div class=DivInput  id=Delay style='display:none'>
-	<input type='text' name='Hours' value='' placeholder='Hours' class=InputText style='width:100px' maxlength=2 size=5> &nbsp;&nbsp;&nbsp; <input type='text' name='Minutes' value='' placeholder='Minutes' class=InputText style='width:100px' maxlength=2 size=5>
+	<input type='text' name='Hours' value='' placeholder='{$LNG['Hours']}' class=InputText style='width:100px' maxlength=2 size=5> &nbsp;&nbsp;&nbsp; <input type='text' name='Minutes' value='' placeholder='{$LNG['Minutes']}' class=InputText style='width:100px' maxlength=2 size=5>
 	</div>
 
 	<div class=DivInput id=ScheduleTime style='display:none'>
@@ -229,7 +231,7 @@ if ($_REQUEST['Shutdown']!="")
 	{
 	echo "
 	<div class=NavigatorInfo>
-	Scheduled Reboot : <span id=Countdown style='font-family:Arial;font-size:20px;padding-left:5px;padding-right:5px'></span> &nbsp;&nbsp;&nbsp; <a href=\"javascript:Load('$CurrentFileName?Action=Cancel')\" class=Action>Cancel</a>
+	Scheduled Reboot : <span id=Countdown style='font-family:Arial;font-size:20px;padding-left:5px;padding-right:5px'></span> &nbsp;&nbsp;&nbsp; <a href=\"javascript:Load('$CurrentFileName?Action=Cancel')\" class=Action>{$LNG['Cancel']}</a>
 	</div>
 	<br>
 	";

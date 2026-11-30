@@ -15,7 +15,7 @@ $RejectMessage=$_REQUEST['RejectMessage'];
 
 If ($Delete==1 and $Step==1)
 {
-	echo Error("Are you sure you want to delete the email forwarder \"{$Email}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&Domain=$Domain&Email=$Email&Step=2')\" class=Action>Yes</a> <a href=\"javascript:Load('$CurrentFileName')\" class=Action>No</a>");
+	echo Error("Are you sure you want to delete the email forwarder \"{$Email}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&Domain=$Domain&Email=$Email&Step=2')\" class=Action>{$LNG['Yes']}</a> <a href=\"javascript:Load('$CurrentFileName')\" class=Action>No</a>");
 	
 	exit;
 }
@@ -66,8 +66,7 @@ if ($_REQUEST['User']!="")
 
 	if ($Edit==1)
 	{
-		$Sql = "select * from Mail where Email='$Email'";
-		$Result = SQL($Sql);
+		$Result = SQL("select * from Mail where Email=?", [$Email]);
 		foreach ($Result as $Row)
 		{
 			$EmailArray=explode("@",$Row['Email']);
@@ -189,7 +188,7 @@ if ($_REQUEST['User']!="")
 	</div>
 
 	<div class=DivInput id=RejectMessage style='display:none'>
-	Failure Message<br>
+	{$LNG['FailureMessage']}<br>
 	";
 	
 	if ($RejectMessage=="")
@@ -198,7 +197,7 @@ if ($_REQUEST['User']!="")
 	}
 	
 	echo "
-	<input type='text' name='RejectMessage' value='$RejectMessage' class=InputText maxlength=255> Seen by Sender
+	<input type='text' name='RejectMessage' value='$RejectMessage' class=InputText maxlength=255> {$LNG['SeenBySender']}
 	</div>
 
 	<div id=DivSubmit class=DivSubmit>
@@ -259,12 +258,12 @@ if ($_REQUEST['User']!="")
 		";
 		
 		$Table="Mail";$Field="ForwardTo!=''";
-		$DefaultSortBy="Email";
+		$DefaultOrderBy="Email";
 		$DefaultDirection="ASC";
 		include "include/sql.php";
 	
 		$X=0;
-		$Result = SQL($Sql);
+		$Result = SQL($SQL);
 		foreach ($Result as $Row)
 		{
 		
@@ -322,8 +321,8 @@ if ($_REQUEST['User']!="")
 			
 			<TD align='$OAlign'>
 			
-			<a href=\"javascript:Load('$CurrentFileName?Edit=1&ForwardID={$Row['ForwardID']}$&Domain={$Row['Domain']}&Email={$Row['Email']}')\" class=Action>Edit</a>
-			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&Domain={$Row['Domain']}&Email={$Row['Email']}')\" class=Action>Delete</a>
+			<a href=\"javascript:Load('$CurrentFileName?Edit=1&ForwardID={$Row['ForwardID']}$&Domain={$Row['Domain']}&Email={$Row['Email']}')\" class=Action>{$LNG['Edit']}</a>
+			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&Domain={$Row['Domain']}&Email={$Row['Email']}')\" class=Action>{$LNG['Delete']}</a>
 			</TD>
 			"; 
 		

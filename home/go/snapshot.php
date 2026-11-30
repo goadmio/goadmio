@@ -80,7 +80,7 @@ if ($Restore!=0)
 					<tr class='$TDColor'>
 
 					<TD align='middle'>$BackupDate</TD>
-					<TD align='middle'><a href='#' onclick=\"this.textContent='Please Wait...';Load('$CurrentFileName?Restore=1&Step=2&Domain=$Domain&Type=$Type&BackupID=$BackupID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>Restore Snapshot</a></TD>
+					<TD align='middle'><a href='#' onclick=\"this.textContent='Please Wait...';Load('$CurrentFileName?Restore=1&Step=2&Domain=$Domain&Type=$Type&BackupID=$BackupID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>{$LNG['RestoreSnapshot']}</a></TD>
 					";
 					
 					$X++;
@@ -125,9 +125,6 @@ if ($Restore!=0)
 	}
 	
 }
-
-
-	include "search.php";
 	
     Echo "
 	<form name=CheckForm id=CheckForm action='$CurrentFileName'>
@@ -185,7 +182,7 @@ if ($Restore!=0)
     </td>
 
 	<TD align='$OAlign'>
-	<a href=\"#\" onclick=\"this.textContent='Please Wait...';Load('$CurrentFileName?Action=Snapshot&Step=1&Domain=$Domain&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>Create Snapshot</a>
+	<a href=\"#\" onclick=\"this.textContent='Please Wait...';Load('$CurrentFileName?Action=Snapshot&Step=1&Domain=$Domain&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>{$LNG['CreateSnapshot']}</a>
 	&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 	<a href=\"#\" onclick=\"this.textContent='Please Wait...';Load('$CurrentFileName?Restore=1&Step=1&Domain=$Domain&Type=Full&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>Restore Account (Full Backup)</a>
 	<a href=\"#\" onclick=\"this.textContent='Please Wait...';Load('$CurrentFileName?Restore=1&Step=1&Domain=$Domain&Type=www&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>Restore www</a>

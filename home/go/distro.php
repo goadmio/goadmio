@@ -3,7 +3,7 @@ include "navigator.php";
 $Buttons="<a href=\"javascript:Load('$CurrentFileName?Action=Restore&ControlID=$ControlID&Page=$Page','$ControlID')\" class='ButtonB {$Dir}ButtonB'>{$LNG['RestoreDefault']}</a>";
 include "title.php";
 
-echo "<div class=NavigatorInfo><img src='theme/{$_SESSION['SessionTheme']}/image/info.svg' height=24 style='vertical-align:middle;padding-$OAlign:8px'>This feature is supported only on physical server hardware and will not function on VPS (Virtual Private Server) or cloud-based environments</div>";
+echo "<div class='NavigatorInfo No'><img src='theme/{$_SESSION['SessionTheme']}/image/info.svg' height=24 style='vertical-align:middle;padding-$OAlign:8px'>{$LNG['PhysicalServerOnlyNotice']}</div>";
 
 $File=trim($_REQUEST['File']);
 $Name=trim($_REQUEST['Name']);
@@ -13,7 +13,7 @@ if ($Action=="Restore")
 {
 	include "update/distro.php";
 	
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 
 	exit;
 
@@ -22,12 +22,12 @@ if ($Action=="Restore")
 
 if ($Action=="Enable")
 {
-	SQL("UPDATE Distro set Active=1 where DistroID='$DistroID'");
+SQL("UPDATE Distro set Active=1 where DistroID=?", [$DistroID]);
 }
 
 if ($Action=="Disable")
 {
-	SQL("UPDATE Distro set Active=0 where DistroID='$DistroID'");
+	SQL("UPDATE Distro set Active=0 where DistroID=?", [$DistroID]);
 }
 
 if ($Name!="" and $File!="")
@@ -35,11 +35,11 @@ if ($Name!="" and $File!="")
 
 	if ($Edit==1)
 	{
-	SQL("UPDATE Distro set Name='$Name',File='$File' where DistroID='$DistroID'");
+	SQL("UPDATE Distro set Name=?,File=? where DistroID=?", [$Name,$File,$DistroID]);
 	}
 	else
 	{
-	SQL("INSERT INTO Distro (Name,File) VALUES ('$Name','$File')");
+	SQL("INSERT INTO Distro (Name,File) VALUES (?,?)", [$Name,$File]);
 	}
 	
 	$Edit=0;
@@ -52,20 +52,20 @@ if ($Name!="" and $File!="")
 
 If ($Delete==1 and $Step==1)
 {
-	echo Error("Delete \"{$Name}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&DistroID=$DistroID&Name=$Name&Step=2')\" class=Action>Yes</a> <a href=\"javascript:Load('$CurrentFileName')\" class=Action>No</a>");
+	echo Error("Delete \"{$Name}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&DistroID=$DistroID&Name=$Name&Step=2')\" class=Action>{$LNG['Yes']}</a> <a href=\"javascript:Load('$CurrentFileName')\" class=Action>No</a>");
 	
 	exit;
 }
 
 if ($Delete==1 and $Step==2)
 {
-	SQL("Delete FROM Distro where DistroID='$DistroID'");
+	SQL("Delete FROM Distro where DistroID=?", [$DistroID]);
 }
 
 
 	if ($Edit==1)
 	{
-		$Result = SQL("select * from Distro where DistroID='$DistroID'");
+		$Result = SQL("select * from Distro where DistroID=?", [$DistroID]);
 		foreach ($Result as $Row)
 		{
 
@@ -143,12 +143,12 @@ if ($Delete==1 and $Step==2)
 		";
 
 		$Table="Distro";$Field="DistroID>=1";
-		$DefaultSortBy="Name";
+		$DefaultOrderBy="Name";
 		$DefaultDirection="ASC";
 		include "include/sql.php";
 		
 		$X=0;
-		$Result = SQL($Sql);
+		$Result = SQL($SQL);
 		foreach ($Result as $Row)
 		{
 		$Name=$Row['Name'];
@@ -206,9 +206,9 @@ if ($Delete==1 and $Step==2)
 			
 			<TD align='$OAlign'>  
 			
-			<a href=\"javascript:Load('$CurrentFileName?Edit=1&DistroID={$Row['DistroID']}')\" class=Action>Edit</a>
+			<a href=\"javascript:Load('$CurrentFileName?Edit=1&DistroID={$Row['DistroID']}')\" class=Action>{$LNG['Edit']}</a>
 
-			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&DistroID={$Row['DistroID']}&Name={$Row['Name']}')\" class=Action>Delete</a>
+			<a href=\"javascript:Load('$CurrentFileName?Delete=1&Step=1&DistroID={$Row['DistroID']}&Name={$Row['Name']}')\" class=Action>{$LNG['Delete']}</a>
 
 			</TD>
 			";

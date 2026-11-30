@@ -62,9 +62,9 @@ if ($Domains!="" and $Email!="")
 		
 			<tr>	
 			
-			<th align='center' width=15%>Type</th>
-			<th align='center' width=15%>Host</th>
-			<th align='center' width=70%>Value</th>
+			<th align='center' width=15%>{$LNG['SpamFilterType']}</th>
+			<th align='center' width=15%>{$LNG['Host']}</th>
+			<th align='center' width=70%>{$LNG['Value']}</th>
 			
 			</tr>
 			
@@ -87,9 +87,9 @@ if ($Domains!="" and $Email!="")
 		
 			<tr>	
 			
-			<TH width=15% align='center'>Type</TH>
-			<TH width=15% align='center'>Host</TH>
-			<TH width=70% align='center'>Value</TH>
+			<TH width=15% align='center'>{$LNG['SpamFilterType']}</TH>
+			<TH width=15% align='center'>{$LNG['Host']}</TH>
+			<TH width=70% align='center'>{$LNG['Value']}</TH>
 			
 			</tr>
 
@@ -158,7 +158,7 @@ exit;
 	{
 	echo "
 	<div class='DivInput {$Dir}DivInput'>{$LNG['Password']}<br>
-	<input type='text' name='Password' id='Password' pattern='^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$' title='Must contain at least one number, one uppercase letter, one lowercase letter, and be at least 8 characters long' autocomplete='new-password' required maxlength=100 class=InputText>
+	<input type='text' name='Password' id='Password' pattern='^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$' title='{$LNG['PasswordRequirements']}' autocomplete='new-password' required maxlength=100 class=InputText>
 	</div>
 
 	";
@@ -243,10 +243,10 @@ exit;
 	<div class='DivInput {$Dir}DivInput'>{$LNG['PackageName']}<br>
 
 		<select id='PackageID' name='PackageID' onchange='PackageInfo()' class=Select>
-		<option value='0' selected>Default Package</option>
+		<option value='0' selected>{$LNG['DefaultPackage']}</option>
 		";
 		
-		$Result = SQL("select * from Package where UserID='{$_SESSION['SessionUserID']}' order by Name");
+		$Result = SQL("select * from Package where UserID=? order by Name", [$_SESSION['SessionUserID']]);
 		foreach ($Result as $Row)
 		{
 			if ($Row['PackageID']==$PackageID)
@@ -266,17 +266,17 @@ exit;
 
 	<div class='DivInput {$Dir}DivInput'>
 	{$LNG['DiskSpace']}<br>
-	<input type='Text' name='DiskSpace' id='DiskSpace' value='$DiskSpace' placeholder='Unlimited' maxlength=100 class=InputText> MB
+	<input type='Text' name='DiskSpace' id='DiskSpace' value='$DiskSpace' placeholder='{$LNG['Unlimited']}' maxlength=100 class=InputText> MB
 	</div>
 
 	<div class='DivInput {$Dir}DivInput'>
 	{$LNG['BandwidthLimit']}<br>
-	<input type='Text' name='Bandwidth' id='Bandwidth' value='$Bandwidth' placeholder='Unlimited' maxlength=100 class=InputText> MB
+	<input type='Text' name='Bandwidth' id='Bandwidth' value='$Bandwidth' placeholder='{$LNG['Unlimited']}' maxlength=100 class=InputText> MB
 	</div>
 
 	<div class='DivInput {$Dir}DivInput'>
 	{$LNG['InodeLimit']}<br>
-	<input type='Text' name='Inode' id='Inode' value='$Bandwidth' placeholder='Unlimited' maxlength=10 class=InputText> Files
+	<input type='Text' name='Inode' id='Inode' value='$Bandwidth' placeholder='{$LNG['Unlimited']}' maxlength=10 class=InputText> {$LNG['Files']}
 	</div>
 
 	<div class='DivInput {$Dir}DivInput'>

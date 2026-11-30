@@ -1,6 +1,6 @@
 <?php
 include "navigator.php";
-$Buttons="<a href=\"javascript:Load('history.php','0')\" class='ButtonB {$Dir}ButtonB'>Refresh</a>";
+$Buttons="<a href=\"javascript:Load('history.php','0')\" class='ButtonB {$Dir}ButtonB'>{$LNG['Refresh']}</a>";
 include "title.php";
 
 $SiteID=$_REQUEST['SiteID'];
@@ -24,15 +24,15 @@ $CheckList=$_REQUEST['CheckList'];
 
 	
     <TH align='$DAlign' width='40%'>
-    File
+    {$LNG['File']}
     </TH>
 
     <TH align='$DAlign' width='25%'>
-    Date Modified
+    {$LNG['DateModified']}
     </TH>
 
     <TH align='$DAlign' width='20%'>
-    Size
+    {$LNG['Size']}
     </TH>
 
     <TH width='15%'>
@@ -47,9 +47,9 @@ $CheckList=$_REQUEST['CheckList'];
 	
 	$SortDir="ASC";
 
-    if ($SortBy=="")
+    if ($OrderBy=="")
     {
-    $SortBy="Domain";
+    $OrderBy="Domain";
     }
 
     if ($Page=="")
@@ -99,7 +99,7 @@ $CheckList=$_REQUEST['CheckList'];
 			</td>
 
 			<TD align='right'>
-			<a href=\"http://$IPv4/backup/$FileName\" class=Action>Download</a>
+			<a href=\"http://$IPv4/backup/$FileName\" class=Action>{$LNG['Download']}</a>
 			</td>
 			
 			</tr>
@@ -144,7 +144,7 @@ $CheckList=$_REQUEST['CheckList'];
 			</td>
 
 			<TD align='right'>
-			<a href=\"http://{$_SESSION['SessionUsername']}/panel-backup/$FileName\" class=Action>Download</a>
+			<a href=\"http://{$_SESSION['SessionUsername']}/panel-backup/$FileName\" class=Action>{$LNG['Download']}</a>
 			</td>
 			
 			</tr>

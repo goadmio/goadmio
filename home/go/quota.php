@@ -10,9 +10,7 @@ $Resource=$_REQUEST['Resource'];
 if ($_SESSION['SessionType']!="Root")
 {
 
-	echo "
-	Sorry, You Are Not Allowed to Access This Page
-	";
+	echo $LNG['NotAllowedAccessPage'];
 
 	exit;
 	
@@ -22,7 +20,7 @@ if ($Resource!="")
 {
 	include "access.php";
 	
-	SQL("UPDATE Config SET Resource='$Resource' WHERE ConfigID=1");
+	SQL("UPDATE Config SET Resource=? WHERE ConfigID=1", [$Resource]);
 
 	if ($Resource=="Unlimited")
 	{
@@ -88,12 +86,12 @@ if ($Action!="")
 	
 	
 	$Table="Config";$Field="ConfigID=1";
-	$DefaultSortBy="ConfigID";
+	$DefaultOrderBy="ConfigID";
 	$DefaultDirection="ASC";
 	include "include/sql.php";    
 
 	$X=0;
-    $Result = SQL($Sql);
+    $Result = SQL($SQL);
     foreach ($Result as $Row)
     {
 		$Resource=$Row['Resource'];
@@ -145,7 +143,7 @@ if ($Action!="")
 	<tr id='TR{$ID}' class='$TDColor' divid=Find find='{$Row['Domain']}-{$Row['Email']}'>
 
 	<TD>
-    Resources
+    {$LNG['Resources']}
     </td>
 	
 	<TD align='$OAlign'>
@@ -155,7 +153,7 @@ if ($Action!="")
 				<input type='radio' onclick=\"Load('$CurrentFileName?Resource=Unlimited')\" $UnlimitedChecked>
 				<span class=\"radio-custom\"></span>
 				<span class=\"radio-label-text\">
-				Unlimited
+				{$LNG['Unlimited']}
 				</span>
 			</label>
 			
@@ -164,7 +162,7 @@ if ($Action!="")
 				<input type='radio' onclick=\"Load('$CurrentFileName?Resource=Standard')\" $StandardChecked>
 				<span class=\"radio-custom\"></span>
 				<span class=\"radio-label-text\">
-				Standard (Shared Hosting)
+				{$LNG['StandardSharedHosting']}
 				</span>
 			</label>
 			
@@ -172,7 +170,7 @@ if ($Action!="")
 				<input type='radio' onclick=\"Load('$CurrentFileName?Resource=Starter')\" $StarterChecked>
 				<span class=\"radio-custom\"></span>
 				<span class=\"radio-label-text\">
-				Starter (Personal Websites)
+				{$LNG['StarterPersonalWebsites']}
 				</span>
 			</label>
 
@@ -238,7 +236,7 @@ if ($Action!="")
 	<tr id='TR{$ID}' class='$TDColor' divid=Find find='{$Row['Domain']}-{$Row['Email']}'>
 
 	<TD>
-    MAX_QUERIES / HOUR (How many queries a user can execute per hour)
+    {$LNG['MaxQueriesPerHour']}
     </td>
 	
 	<TD align='$OAlign'>
@@ -252,7 +250,7 @@ if ($Action!="")
 	<tr id='TR{$ID}' class='$TDColor' divid=Find find='{$Row['Domain']}-{$Row['Email']}'>
 
 	<TD>
-    MAX_UPDATES / HOUR
+    {$LNG['MaxUpdatesPerHour']}
     </td>
 	
 	<TD align='$OAlign'>

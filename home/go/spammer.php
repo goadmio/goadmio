@@ -9,9 +9,7 @@ $CheckList=$_REQUEST['CheckList'];
 
 if ($_SESSION['SessionType']!="Root")
 {
-	echo "
-	Sorry, You Are Not Allowed to Access This Page
-	";
+	echo $LNG['NotAllowedAccessPage'];
 
 	exit;
 	
@@ -20,20 +18,18 @@ if ($_SESSION['SessionType']!="Root")
 
 	if ($_REQUEST['ChangeUserLimit']==1)
 	{
-		$UserLimit=intval($_REQUEST['UserLimit']);
-		
-		SQL("UPDATE Config SET UserLimit='$UserLimit'");
-	
+		$UserLimit=intval($_REQUEST['UserLimit']);		
+		SQL("UPDATE Config SET UserLimit=?", [$UserLimit]);
+
+
 		SSH ("/usr/bin/sudo screen -d -m bash -c '/go/vmail'",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 			
 	}
 
 	if ($_REQUEST['ChangeSMTPDelay']==1)
 	{
-		$SMTPDelay=$_REQUEST['SMTPDelay'];
-	
-		SQL("UPDATE Config SET SMTPDelay='$SMTPDelay'");
-		
+		$SMTPDelay=$_REQUEST['SMTPDelay'];	
+		SQL("UPDATE Config SET SMTPDelay=?", [$SMTPDelay]);
 
 		$Error=SSH ("postconf -e 'default_destination_rate_delay = {$SMTPDelay}s' && systemctl restart postfix",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 			
@@ -42,8 +38,7 @@ if ($_SESSION['SessionType']!="Root")
 	if ($_REQUEST['ChangeSPAM']==1)
 	{
 		$SPAM=$_REQUEST['SPAM'];
-		SQL("UPDATE Config SET SPAM='$SPAM'");
-		
+		SQL("UPDATE Config SET SPAM=?", [$SPAM]);		
 	}
 
 	$Result = SQL("select * from Config");
@@ -60,7 +55,7 @@ if ($_SESSION['SessionType']!="Root")
 	echo "
 
 	<div id=DivPHPVersion class=DivInput>
-	<span class=ColonA>Max hourly emails per user</span>
+	<span class=ColonA>{$LNG['MaxHourlyEmailsPerUser']}</span>
 	<br>
 	";
 	
@@ -228,15 +223,15 @@ $Date=date ("Y-m-d");
 	<tr>
 	
     <TH align='$DAlign' width='30%'>
-    <a href=\"javascript:Load('$CurrentFileName?&SortBy=Email')\">{$LNG['Email']}</a>
+    <a href=\"javascript:Load('$CurrentFileName?&OrderBy=Email')\">{$LNG['Email']}</a>
     </TH>
 	
     <TH align='$DAlign' width='25%'>
-    <a href=\"javascript:Load('$CurrentFileName?&SortBy=Domain')\">{$LNG['Domain']}</a>
+    <a href=\"javascript:Load('$CurrentFileName?&OrderBy=Domain')\">{$LNG['Domain']}</a>
     </TH>
 
     <TH align='$DAlign' width='25%'>
-    <a href=\"javascript:Load('$CurrentFileName?&SortBy=Date')\">{$LNG['Date']}</a>
+    <a href=\"javascript:Load('$CurrentFileName?&OrderBy=Date')\">{$LNG['Date']}</a>
     </TH>
 
     <TH width='20%'>
@@ -250,13 +245,13 @@ $Date=date ("Y-m-d");
 	";
 	
 	$Table="Spam";$Field="SpamID>=1";
-	$DefaultSortBy="Date";
+	$DefaultOrderBy="Date";
 	$DefaultDirection="DESC";
 	include "include/sql.php";
     
 
 	$X=0;
-    $Result = SQL($Sql);
+    $Result = SQL($SQL);
     foreach ($Result as $Row)
     {
 	$SpamID=$Row['SpamID'];

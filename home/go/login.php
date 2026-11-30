@@ -350,7 +350,7 @@ array_multisort($LANG['Name'], SORT_ASC, SORT_STRING, $LANG['Code'], SORT_NUMERI
 <div class="go-login-wrapper" id="goLoginWrapper">
     <div class="login-container">
         <div class="login-header">
-            <img src="image/logo.svg" alt="Logo" class="login-logo">
+            <img src="image/logo.svg" alt="<?php echo $LNG['Logo']; ?>" class="login-logo">
         </div>
 
         <div class="login-form">
@@ -370,7 +370,7 @@ array_multisort($LANG['Name'], SORT_ASC, SORT_STRING, $LANG['Code'], SORT_NUMERI
                 </div>
 
                 <div class="input-group google-auth-row" id="GoogleAuthRow">
-                    <input type="text" name="Code" id="Code" placeholder="Google Auth Code">
+                    <input type="text" name="Code" id="Code" placeholder="<?php echo $LNG['GoogleAuthCode']; ?>">
                 </div>
 
                 <div class="input-group">
@@ -386,7 +386,7 @@ array_multisort($LANG['Name'], SORT_ASC, SORT_STRING, $LANG['Code'], SORT_NUMERI
                 </div>
 
                 <div class="toggle-group">
-                    <label for="darkModeToggle">Dark Mode</label>
+                    <label for="darkModeToggle"><?php echo $LNG['DarkMode']; ?></label>
                     <label class="toggle-switch">
                         <input type="checkbox" id="darkModeToggle">
                         <span class="slider"></span>
@@ -405,7 +405,7 @@ array_multisort($LANG['Name'], SORT_ASC, SORT_STRING, $LANG['Code'], SORT_NUMERI
         <span onclick=\"copyText('$Version')\">{$LNG['Version']}: $Version</span>
         <span onclick=\"copyText('$Hostname')\">{$LNG['Hostname']}: $Hostname</span>
         <span onclick=\"copyText('$IPv4')\">{$LNG['IPv4']}: $IPv4</span>
-		<a href='forgot.php'>I forgot my password</a>
+		<a href='forgot.php'>{$LNG['ForgotPassword']}</a>
     </div>
 	";
 ?>

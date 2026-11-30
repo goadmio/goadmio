@@ -1,5 +1,4 @@
 <?php
-
 include "navigator.php";
 include "no.php";
 
@@ -8,7 +7,7 @@ if ($_SESSION['SessionType'] == "Root")
 $MainMenu.="
 <div class='DropdownButton'>
 
-	<button onclick=\"DropdownButton('MainMenu', event)\" class='DropButton'>Spam Filters</button>
+	<button onclick=\"DropdownButton('MainMenu', event)\" class='DropButton'>{$LNG['SpamFilters']}</button>
   
 	<div id='MainMenu' class='DropdownButtonContent'>
 		<a href=\"javascript:Load('filter.php')\">{$LNG['EmailContentFiltering']}</a>
@@ -41,10 +40,8 @@ $Domain=ValidateDomain($_REQUEST['Domain']);
 
 if ($Action=="Delete")
 {
-	include "access.php";
-	
-	SQL("DELETE FROM Junk WHERE IP='$IP'");
-
+	include "access.php";	
+	SQL("DELETE FROM Junk WHERE IP=?", [$IP]);
 }
 elseif ($_REQUEST['IP']!="")
 {
@@ -116,7 +113,7 @@ elseif ($_REQUEST['IP']!="")
 </form>
 
 	<div <div class='TitleB {$Dir}TitleB'>
-	Current Junk IP Addresses
+	{$LNG['CurrentJunkIPAddresses']}
 	</div>
 	";
 	
@@ -158,12 +155,12 @@ elseif ($_REQUEST['IP']!="")
 	";
 
 	$Table="Junk";$Field="JunkID>=1";
-	$DefaultSortBy="JunkID";
+	$DefaultOrderBy="JunkID";
 	$DefaultDirection="DESC";
 	include "include/sql.php";
 
 	$X=0;
-	$Result = SQL($Sql);
+	$Result = SQL($SQL);
 	foreach ($Result as $Row)
 	{
 	
@@ -192,7 +189,7 @@ elseif ($_REQUEST['IP']!="")
 
 		<TD align='$OAlign'>
 		
-		<a href=\"javascript:Load('$CurrentFileName?Action=Delete&IP={$Row['IP']}&Domain={$Row['Domain']}&Username={$Row['Username']}')\" class=Action>Delete</a>
+		<a href=\"javascript:Load('$CurrentFileName?Action=Delete&IP={$Row['IP']}&Domain={$Row['Domain']}&Username={$Row['Username']}')\" class=Action>{$LNG['Delete']}</a>
 
 		</TD>
 		"; 

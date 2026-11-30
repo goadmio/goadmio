@@ -5,12 +5,12 @@ include "no.php";
 $MainMenu.="
 <div class='DropdownButton'>
 
-	<button onclick=\"DropdownButton('MainMenu', event)\" class='DropButton'>Bulk Actions</button>	
+	<button onclick=\"DropdownButton('MainMenu', event)\" class='DropButton'>{$LNG['BulkActions']}</button>	
   
 	<div id='MainMenu' class='DropdownButtonContent'>
 
 		<a href=\"javascript:Load('$CurrentFileName?Action=Troubleshoot&Domain={$_SESSION['SessionDomain']}&Page=$Page&ScrollTo=TR{$ID}')\">{$LNG['TroubleshootProblems']}</a>				
-		<a href='javascript:Load(\"$CurrentFileName?Action=List&Page=$Page\")'>Show Email Passwords</a> 
+		<a href='javascript:Load(\"$CurrentFileName?Action=List&Page=$Page\")'>{$LNG['ShowEmailPasswords']}</a> 
 		<a href='javascript:Load(\"$CurrentFileName?Action=CreateSnapshot&Page=$Page\")'>{$LNG['CreateSnapshot']}</a> 
 		<a href='javascript:Load(\"$CurrentFileName?Action=Outlook&Page=$Page\")'>{$LNG['SendIMAPConfiguration']}</a>
 
@@ -28,7 +28,7 @@ $Date=date ("Y-m-d");
 if (in_array($_SESSION['SessionSSHUsername'], ['root', 'admin', 'go', $SSHUsername], true))
 {
 	$LogTimeStamp=time()-86400;
-	$Result = SQL("select * from Log where Keyword='Outbound SPAM' and TimeStamp>$LogTimeStamp ORDER BY TimeStamp DESC LIMIT 1");
+	$Result = SQL("select * from Log where Keyword='Outbound SPAM' and TimeStamp>? ORDER BY TimeStamp DESC LIMIT 1", [$LogTimeStamp]);
 	foreach ($Result as $Row)
 	{
 		$Subject=$Row['Subject'];
@@ -36,20 +36,20 @@ if (in_array($_SESSION['SessionSSHUsername'], ['root', 'admin', 'go', $SSHUserna
 	
 	if ($Subject!="")
 	{
-	echo "<div class=NavigatorInfo><img src='theme/{$_SESSION['SessionTheme']}/image/info.svg' height=24 style='vertical-align:middle;padding-$OAlign:8px'>$Subject</div>";
+	echo "<div class='NavigatorInfo No'><img src='theme/{$_SESSION['SessionTheme']}/image/info.svg' height=24 style='vertical-align:middle;padding-$OAlign:8px'>$Subject</div>";
 	}
 	elseif (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') 
 	{	
-	echo "<div class=NavigatorInfo><img src='theme/{$_SESSION['SessionTheme']}/image/info.svg' height=24 style='vertical-align:middle;padding-$OAlign:8px'>{$LNG['AccessWebmailDirectly']} <a href='https://$WebmailDomain:2025' target='_blank'>https://$WebmailDomain:2025</a></div>";
+	echo "<div class='NavigatorInfo No'><img src='theme/{$_SESSION['SessionTheme']}/image/info.svg' height=24 style='vertical-align:middle;padding-$OAlign:8px'>{$LNG['AccessWebmailDirectly']} <a href='https://$WebmailDomain:2025' target='_blank'>https://$WebmailDomain:2025</a></div>";
 	}
 	else
 	{
-	echo "<div class=NavigatorInfo><img src='theme/{$_SESSION['SessionTheme']}/image/info.svg' height=24 style='vertical-align:middle;padding-$OAlign:8px'>{$LNG['AccessWebmailDirectly']} <a href='http://$IPv4:2024' target='_blank'>http://$IPv4:2024</a></div>";	
+	echo "<div class='NavigatorInfo No'><img src='theme/{$_SESSION['SessionTheme']}/image/info.svg' height=24 style='vertical-align:middle;padding-$OAlign:8px'>{$LNG['AccessWebmailDirectly']} <a href='http://$IPv4:2024' target='_blank'>http://$IPv4:2024</a></div>";	
 	}
 }
 else
 {	
-echo "<div class=NavigatorInfo><img src='theme/{$_SESSION['SessionTheme']}/image/info.svg' height=24 style='vertical-align:middle;padding-$OAlign:8px'>{$LNG['AccessWebmailDirectly']} <a href='https://webmail.{$_SESSION['SessionDomain']}' target='_blank'>https://webmail.{$_SESSION['SessionDomain']}</a></div>";
+echo "<div class='NavigatorInfo No'><img src='theme/{$_SESSION['SessionTheme']}/image/info.svg' height=24 style='vertical-align:middle;padding-$OAlign:8px'>{$LNG['AccessWebmailDirectly']} <a href='https://webmail.{$_SESSION['SessionDomain']}' target='_blank'>https://webmail.{$_SESSION['SessionDomain']}</a></div>";
 }
 
 $Domain=ValidateDomain($_REQUEST['Domain']);
@@ -72,8 +72,7 @@ If ($Action=="Config")
 {
 	include "access.php";
 
-	$Sql = "select * from Mail where Email='$Email'";
-	$Result = SQL($Sql);
+	$Result = SQL("select * from Mail where Email=?", [$Email]);
 	foreach ($Result as $Row)
 	{ 
 		$Domain=$Row['Domain'];
@@ -91,15 +90,15 @@ If ($Action=="Config")
 		<tr>
 
 		<th width='33%' height=40>
-		Setting
+		{$LNG['Setting']}
 		</th>
 		
 		<th width='33%'>
-		Value (Recommended - SSL/TLS)
+		{$LNG['ValueRecommendedSSL']}
 		</th>
 		
 		<th width='33%'>
-		Value (Non-SSL - Not Recommended)
+		{$LNG['ValueNonSSL']}
 		</th>
 		
 		</THEAD>
@@ -107,12 +106,12 @@ If ($Action=="Config")
 		<TBODY>
 		
 		<tr class='Td'>
-		<TD>Username</TD>
+		<TD>{$LNG['Username']}</TD>
 		<TD>$Email</TD>
 		<TD>$Email</TD>
 		
 		<tr class='TdB'>
-		<TD>Password</TD>
+		<TD>{$LNG['Password']}</TD>
 		<TD>$Pass</TD>
 		<TD>$Pass</TD>
 		
@@ -122,12 +121,12 @@ If ($Action=="Config")
 		<TD>imap.$Domain</TD>
 		
 		<tr class='TdB'>
-		<TD>IMAP Port</TD>
+		<TD>{$LNG['IMAPPort']}</TD>
 		<TD>993 (SSL)</TD>
 		<TD>143</TD>
 		
 		<tr class='Td'>
-		<TD>POP3 Port (Alt.)</TD>
+		<TD>{$LNG['POP3PortAlt']}</TD>
 		<TD>995 (SSL)</TD>
 		<TD>110</TD>
 		
@@ -138,15 +137,15 @@ If ($Action=="Config")
 		<TD>smtp.$Domain</TD>
 		
 		<tr class='Td'>
-		<TD>SMTP Port</TD>
+		<TD>{$LNG['SMTPPort']}</TD>
 		<TD>465 (SSL)</TD>
 		<TD>587 (TLS)</TD>
 		
 
 		<tr class='TdB'>
-		<TD>Authentication</TD>
-		<TD>Required (Use same as incoming server)</TD>
-		<TD>Required</TD>
+		<TD>{$LNG['Authentication']}</TD>
+		<TD>{$LNG['AuthenticationRequiredSameAsIncoming']}</TD>
+		<TD>{$LNG['AuthenticationRequired']}</TD>
 		
 		</TBODY>
 		</TABLE>
@@ -171,11 +170,11 @@ If ($Action=="List")
 		<tr>
 
 		<th width='25%' height=40>
-		Email
+		{$LNG['Email']}
 		</th>
 		
 		<th width='75%'>
-		Password
+		{$LNG['Password']}
 		</th>
 		
 		</THEAD>
@@ -187,13 +186,13 @@ If ($Action=="List")
 		
 		if ($_SESSION['SessionType']=="Root")
 		{
-		$Sql = "select * from Mail ORDER BY Email";
+		$SQL="select * from Mail ORDER BY Email";
 		}
 		elseif ($_SESSION['SessionType']=="Website")
 		{
-		$Sql = "select * from Mail where Domain='{$_SESSION['SessionDomain']}' ORDER BY Email";
+		$SQL="select * from Mail where Domain='{$_SESSION['SessionDomain']}' ORDER BY Email";
 		}
-		$Result = SQL($Sql);
+		$Result = SQL($SQL);
 		foreach ($Result as $Row)
 		{ 
 			$Email=$Row['Email'];
@@ -287,7 +286,7 @@ if ($Action=="Troubleshoot")
 	SSH ("/usr/bin/sudo screen -d -m bash -c '/go/troubleshoot $Domain'",$_SESSION['SessionSSHUsername'],$_SESSION['SessionSSHPassword']);
 	echo Error("Troubleshooting complete.");
 
-	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");
+	echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");
 
 	exit;
 }
@@ -298,18 +297,18 @@ if ($Action=="Admin")
 
 	if ($_REQUEST['Admin']=="1")
 	{
-		SQL("update Mail set Admin=0 where Email='$Email'");	
+		SQL("update Mail set Admin=0 where Email=?", [$Email]);	
 	}
 	else
 	{
-		SQL("update Mail set Admin=1 where Email='$Email'");
+		SQL("update Mail set Admin=1 where Email=?", [$Email]);
 	}
 
 }
 
 If ($Delete==1 and $Step==1)
 {
-	echo Error("Delete \"{$Email}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&ControlID=$ServiceID&Domain=$Domain&Username=$Username&Email=$Email&Step=2','$ControlID')\" class=Action>Yes</a> <a href=\"javascript:Load('$CurrentFileName?ControlID=$ControlID','$ControlID')\" class=Action>No</a>");
+	echo Error("Delete \"{$Email}\" ? <a href=\"javascript:Load('$CurrentFileName?Delete=1&ControlID=$ServiceID&Domain=$Domain&Username=$Username&Email=$Email&Step=2','$ControlID')\" class=Action>{$LNG['Yes']}</a> <a href=\"javascript:Load('$CurrentFileName?ControlID=$ControlID','$ControlID')\" class=Action>No</a>");
 	
 	exit;
 }
@@ -374,7 +373,7 @@ If ($Restore==1 and $Step==1)
 				<tr class='$TDColor'>
 
 				<TD align='middle'>$BackupDate</TD>
-				<TD align='middle'><a href='#' onclick=\"this.textContent='Please Wait...';Load('$CurrentFileName?Restore=1&Step=2&Domain=$Domain&Email=$Email&BackupID=$BackupID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>Restore Snapshot</a></TD>
+				<TD align='middle'><a href='#' onclick=\"this.textContent='Please Wait...';Load('$CurrentFileName?Restore=1&Step=2&Domain=$Domain&Email=$Email&BackupID=$BackupID&Page=$Page&ScrollTo=TR{$ID}')\" class=Action>{$LNG['RestoreSnapshot']}</a></TD>
 				";
 				
 				$X++;
@@ -405,9 +404,9 @@ If ($Restore==1 and $Step==2)
 if ($_REQUEST['User']!="")
 {
 
-	if ($DemoPassword!="") {echo Error($LNG['ThisFunctionalityNotAvailableDemoMode']);echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>Go Back</a>");exit;}
+	if ($DemoPassword!="") {echo Error($LNG['ThisFunctionalityNotAvailableDemoMode']);echo Error("<a href=\"javascript:Load('$CurrentFileName')\"><img src='theme/{$_SESSION['SessionTheme']}/image/back.svg' height=24 style='padding-right:8px;vertical-align:middle'>{$LNG['GoBack']}</a>");exit;}
 
-	$Result = SQL("select Domain,EmailNo from Site where Domain='$Domain'");
+	$Result = SQL("select Domain,EmailNo from Site where Domain=?", [$Domain]);
 	foreach ($Result as $Row)
 	{
 		$Domain=$Row['Domain'];
@@ -456,8 +455,7 @@ if ($_REQUEST['User']!="")
 	$Pass="";
 	if ($Edit==1)
 	{
-		$Sql = "select * from Mail where Email='$Email'";
-		$Result = SQL($Sql);
+		$Result = SQL("select * from Mail where Email=?", [$Email]);
 		foreach ($Result as $Row)
 		{ 
 			$EmailArray=explode("@",$Row['Email']);
@@ -482,32 +480,24 @@ if ($_REQUEST['User']!="")
 	$Account['Username'][]=$Row['Username'];
 	}
 	
-	if (is_array($Account['Domain']))
-	{
-		array_multisort($Account['Domain'], SORT_ASC, SORT_STRING,$Account['Username'], SORT_NUMERIC, SORT_DESC);
-	
+	array_multisort($Account['Domain'], SORT_ASC, SORT_STRING,$Account['Username'], SORT_NUMERIC, SORT_DESC);
 
-		$SelectDomain.="<select name='Domain' id='Domain' class=Select style='width:24%'>";
-		for ($E=0;$E<count($Account['Domain']);$E++)
+	$SelectDomain.="<select name='Domain' id='Domain' class=Select style='width:24%'>";
+	for ($E=0;$E<count($Account['Domain']);$E++)
+	{
+		if ($Account['Domain'][$E]==$_REQUEST['Domain'])
 		{
-			if ($Account['Domain'][$E]==$_REQUEST['Domain'])
-			{
-			$SelectDomain.="<option value='{$Account['Domain'][$E]}' selected>{$Account['Domain'][$E]}</option>";
-			}
-			else
-			{
-			$SelectDomain.="<option value='{$Account['Domain'][$E]}'>{$Account['Domain'][$E]}</option>";
-			}
+		$SelectDomain.="<option value='{$Account['Domain'][$E]}' selected>{$Account['Domain'][$E]}</option>";
 		}
-
-		$SelectDomain.="</select>";
-
+		else
+		{
+		$SelectDomain.="<option value='{$Account['Domain'][$E]}'>{$Account['Domain'][$E]}</option>";
+		}
 	}
-	else
-	{
-		echo Error("There are no websites. <a href=\"javascript:Load('site.php')\" class=Action>{$LNG['CreateNewAccount']}</a>");
-		exit;
-	}
+
+	$SelectDomain.="</select>";
+
+
 
 	$Content=DesignCode($Content,"$Control (Content)");
 	echo $Content;
@@ -522,11 +512,11 @@ if ($_REQUEST['User']!="")
 		echo $Header;
 
 		$Table="Mail";$Field="Trash=0";
-		$DefaultSortBy="Email";
+		$DefaultOrderBy="Email";
 		$DefaultDirection="ASC";
 		include "include/sql.php";
 		
-		$Result = SQL($Sql);
+		$Result = SQL($SQL);
 		foreach ($Result as $Row)
 		{
 		
